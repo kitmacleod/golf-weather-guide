@@ -2,9 +2,77 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<title>Where to play golf</title>
-<meta name="claude:search" content="Golf weather guide for the north-east of Scotland. Ranks Peterculter, Cruden Bay and Moray at Lossiemouth for a chosen day and tee time using wind, gusts, temperature, rain, frost and the weather of the day before.">
+<title>Where to play golf in north-east Scotland: weather guide</title>
+<meta name="description" content="Compare golf weather at Peterculter, Cruden Bay and Moray (Lossiemouth): wind, gusts, rain, frost and the best tee time before sunset, for today and the next five days.">
+<link rel="canonical" href="https://kitmacleod.github.io/golf-weather-guide/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#b9dbe3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e2a35" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Where to play golf">
+<meta property="og:locale" content="en_GB">
+<meta property="og:url" content="https://kitmacleod.github.io/golf-weather-guide/">
+<meta property="og:title" content="Where to play golf in north-east Scotland: weather guide">
+<meta property="og:description" content="Compare golf weather at Peterculter, Cruden Bay and Moray (Lossiemouth): wind, gusts, rain, frost and the best tee time before sunset, for today and the next five days.">
+<meta property="og:image" content="https://kitmacleod.github.io/golf-weather-guide/social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A map of north-east Scotland showing the golf courses at Peterculter, Cruden Bay and Moray, Lossiemouth.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "WebApplication",
+ "name": "Where to play golf",
+ "url": "https://kitmacleod.github.io/golf-weather-guide/",
+ "description": "Compare golf weather at Peterculter, Cruden Bay and Moray (Lossiemouth): wind, gusts, rain, frost and the best tee time before sunset, for today and the next five days.",
+ "applicationCategory": "SportsApplication",
+ "operatingSystem": "Any",
+ "browserRequirements": "Requires JavaScript",
+ "inLanguage": "en-GB",
+ "isAccessibleForFree": true,
+ "offers": {
+  "@type": "Offer",
+  "price": "0",
+  "priceCurrency": "GBP"
+ },
+ "image": "https://kitmacleod.github.io/golf-weather-guide/social.png",
+ "about": [
+  {
+   "@type": "GolfCourse",
+   "name": "Peterculter Golf Club",
+   "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Peterculter",
+    "postalCode": "AB14 0LN",
+    "addressCountry": "GB"
+   }
+  },
+  {
+   "@type": "GolfCourse",
+   "name": "Cruden Bay Golf Club",
+   "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Cruden Bay",
+    "postalCode": "AB42 0NN",
+    "addressCountry": "GB"
+   }
+  },
+  {
+   "@type": "GolfCourse",
+   "name": "Moray Golf Club",
+   "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Lossiemouth",
+    "postalCode": "IV31 6QS",
+    "addressCountry": "GB"
+   }
+  }
+ ]
+}
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
 <style>
 :root{color-scheme:light dark;--sea:light-dark(#b9dbe3,#0e2a35);--land:light-dark(#f4edc4,#2b3a2f);--bg:light-dark(#ffffff,#0b1d25);--ink:light-dark(#12303b,#e9f2f0);--soft:light-dark(#48626b,#a9bfc3);--line:light-dark(#cddde0,#274450);--rain:light-dark(#1f6f9c,#6fb9e0);--gorse:#f3c313;--flag:light-dark(#bd2a1c,#ff8a78);--good:light-dark(#1d6b3c,#7fd39a)}
@@ -50,6 +118,7 @@ a{color:inherit}
 .foot{background:var(--land);margin-top:20px}
 .foot .wrap{padding-top:22px;padding-bottom:30px}
 .foot p,.foot li{max-width:70ch}
+.cols{display:grid;grid-template-columns:1.4fr .8fr 1.2fr;gap:8px 40px;margin-top:16px;padding-top:14px;border-top:1px solid var(--soft)}.cols h2{font-size:18px;margin:8px 0 4px}.cols p{margin:0 0 8px}.cols ul{list-style:none;margin:0;padding:0}.cols li{padding:3px 0}
 summary{cursor:pointer;font-weight:600;min-height:44px;align-content:center}
 #you{margin:-8px 0 16px;max-width:560px}fieldset{border:0;padding:0;margin:4px 0 12px}legend,#start label{font-size:14px;padding:0}
 #member{display:flex;flex-wrap:wrap;gap:4px 18px}#member label{display:flex;align-items:center;gap:8px;min-height:44px}#member input{width:20px;height:20px;accent-color:var(--ink)}
@@ -60,7 +129,7 @@ summary{cursor:pointer;font-weight:600;min-height:44px;align-content:center}
 #note:empty{display:none}
 .heads strong{line-height:1.2;display:block}
 @media(max-width:600px){.row{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.row button,.heads>span{grid-column:1/-1}.row button{justify-self:start}.cell{padding:8px 6px;font-size:14px}}
-@media(max-width:860px){.top .wrap,.courses{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.top .wrap,.courses,.cols{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -68,7 +137,8 @@ summary{cursor:pointer;font-weight:600;min-height:44px;align-content:center}
   <div class="days" id="days" role="group" aria-label="Day"></div>
   <div>
     <h1 id="head" aria-live="polite">Checking the weather</h1>
-    <p class="why" id="why"></p>
+    <p class="why" id="why">Golf weather for Peterculter, Cruden Bay and Moray at Lossiemouth, with the best tee time each day.</p>
+    <noscript><p class="why">This page needs JavaScript to fetch the forecast.</p></noscript>
     <div class="set">
       <label>Tee off <select id="tee"></select></label>
       <label>Round takes <select id="len"><option value="2">2 hours, 9 holes</option><option value="2.5">2½ hours, quick 18</option><option value="3">3 hours</option><option value="3.5">3½ hours</option><option value="4" selected>4 hours, medal</option><option value="4.5">4½ hours</option><option value="5">5 hours, busy course</option></select></label>
@@ -110,7 +180,16 @@ summary{cursor:pointer;font-weight:600;min-height:44px;align-content:center}
       <li>75 or more is good, 55 is playable, 35 is tough, and below that is one to miss.</li>
     </ul>
   </details>
-  <p>Weather data by <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). Drive times from <a href="https://routing.openstreetmap.de/about.html">OSRM</a>, using data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (<a href="https://www.openstreetmap.org/fixthemap">fix the map</a>). <span id="stamp"></span></p>
+  <div class="cols">
+    <section><h2>About this guide</h2>
+      <p>It helps you choose where and when to play golf in north-east Scotland. It compares Peterculter near Aberdeen, Cruden Bay on the Buchan coast and Moray Golf Club at Lossiemouth. It is independent of the three clubs.</p>
+      <p><a href="https://github.com/kitmacleod/golf-weather-guide">See the code on GitHub</a> or <a href="https://github.com/kitmacleod/golf-weather-guide/issues">report a problem</a>.</p></section>
+    <section><h2>The clubs</h2>
+      <ul><li><a href="https://www.petercultergolfclub.co.uk/">Peterculter Golf Club</a></li><li><a href="https://crudenbaygolfclub.co.uk/">Cruden Bay Golf Club</a></li><li><a href="https://www.moraygolf.co.uk/">Moray Golf Club</a></li></ul></section>
+    <section><h2>Sources</h2>
+      <p>Weather from <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). <span id="stamp"></span></p>
+      <p>Drive times from <a href="https://routing.openstreetmap.de/about.html">OSRM</a>, using data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (<a href="https://www.openstreetmap.org/fixthemap">fix the map</a>).</p></section>
+  </div>
 </div></footer>
 <script id="core">
 // Add or swap a course here.
