@@ -1,0 +1,26 @@
+name: Course status
+on:
+  schedule:
+    - cron: '17 5,8,11,15 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main, course-access]
+    paths: [scripts/course-status.mjs, .github/workflows/course-status.yml]
+permissions:
+  contents: write
+concurrency: course-status
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      # The result lives on its own branch so it never clutters main.
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch --depth 1 origin status; then git worktree add out FETCH_HEAD
+          else git worktree add --detach out && git -C out checkout --orphan status-new && git -C out rm -rfq .; fi
+          DEBUG=${{ github.ref_name != 'main' && '1' || '' }} node scripts/course-status.mjs out/status.json | tee run.log
+          cp run.log out/last-run.txt
+          cd out && git add status.json last-run.txt && git commit -qm "Course status" && git push origin HEAD:status
