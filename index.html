@@ -244,7 +244,7 @@ async function load(){
     const c=store.get('golf-forecast');
     if(!all&&c&&c.api===API) use(c.data,c.at);
     if(all) $('note').textContent='Could not get a new forecast, so this is the last one saved.';
-    else{$('head').textContent='No forecast yet';$('why').textContent='The weather service could not be reached. Check your connection and reload the page.'}
+    else{$('head').textContent='No forecast yet';$('why').textContent=/limit exceeded/i.test(e.message)?'The free weather service has had too many requests from your network. Try again later, or switch between wifi and mobile data and reload.':'The weather service could not be reached. Check your connection and reload the page.'}
   }
 }
 let last=Date.now();
