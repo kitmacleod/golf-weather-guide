@@ -1,7 +1,7 @@
 // Run with: node --test
 import {test} from 'node:test'; import assert from 'node:assert/strict'; import {readFileSync} from 'node:fs';
 const src=readFileSync(new URL('./index.html',import.meta.url),'utf8').match(/<script id="core">([\s\S]*?)<\/script>/)[1];
-const {COURSES,scoreRound,rank,startHours,frost,reason,outlook,clock,lastTee}=new Function(src+';return {COURSES,scoreRound,rank,startHours,frost,reason,outlook,clock,lastTee}')();
+const {COURSES,scoreRound,rank,startHours,frost,reason,outlook,clock,lastTee,dayOptions,readStatus,fee,confidence}=new Function(src+';return {COURSES,scoreRound,rank,startHours,frost,reason,outlook,clock,lastTee,dayOptions,readStatus,fee,confidence}')();
 export function make(over={}){
   const time=[],days=['2026-12-23','2026-12-24','2026-12-25'];
   for(const d of days)for(let h=0;h<24;h++)time.push(d+'T'+String(h).padStart(2,'0')+':00');
@@ -30,9 +30,23 @@ test('rounds finish at least half an hour before sunset',()=>{const d=make();ass
  assert.equal(scoreRound(links,d,48+10,4,20).late,false);assert.equal(scoreRound(links,d,48+11,4,20).late,true);
  d.daily.sunset=d.daily.sunset.map(x=>x.slice(0,11)+'15:30');assert.equal(scoreRound(links,d,48+11,4,20).late,false);assert.deepEqual(startHours(d,'2026-12-25',4,'2026-12-24T21:00'),[9,10,11])});
 test('outlook gives every course each day and leaves out rounds that end too late',()=>{const all=[make(),make({wind_speed_10m:30}),make({wind_speed_10m:20})],days=['2026-12-24','2026-12-25'];
- const o=outlook(all,days,'any',4,20,'2026-12-24T12:00');assert.deepEqual(o[0].cells,[null,null,null]);assert.equal(o[1].best.course.name,'Peterculter');assert.ok(o[1].cells.every((q,i)=>q.course===COURSES[i]));
+ const o=outlook(all,days,'any',4,20,'2026-12-24T12:00');assert.ok(o[0].cells.every(c=>!c.round&&c.why==='No time left in daylight'));assert.equal(o[1].best.course.name,'Peterculter');assert.ok(o[1].cells.every((q,i)=>q.course===COURSES[i]&&q.round));
  assert.equal(outlook(all,days,'13',4,20,'2026-12-24T12:00')[1].best,null)});
 test('round length sets the latest tee time and which weather counts',()=>{const d=make({precipitation:i=>i===S+3?4:0});
  assert.equal(clock(lastTee(d,'2026-12-25',2.5)),'12:28');assert.equal(clock(lastTee(d,'2026-12-25',5)),'09:58');
  assert.deepEqual(startHours(d,'2026-12-25',2.5,'2026-12-24T21:00'),[9,10,11,12]);assert.deepEqual(startHours(d,'2026-12-25',5,'2026-12-24T21:00'),[9]);
  assert.ok(pts(scoreRound(links,d,S,2.5,20),'rain')>0);assert.equal(pts(scoreRound(links,d,S,2,20),'rain'),0)});
+const all3=()=>[make(),make(),make()], NOW='2026-12-24T21:00';
+test('visitors wait for the club\'s weekend times, members do not',()=>{const sat=all3();for(const d of sat){d.daily.time=['2026-12-24','2026-12-25','2026-12-26'];d.hourly.time=d.hourly.time.map(t=>t.replace(/-(\d\d)T/,(_,n)=>'-'+(+n+1)+'T'))}
+ const go=(len,me,tee='any')=>dayOptions(sat,'2026-12-26',tee,len,20,NOW,me)[1];
+ assert.match(go(4,{}).why,/Visitors only from 14:00/);assert.ok(go(4,{member:[false,true,false]}).round);assert.match(go(4,{},10).why,/Visitors only from 14:00/);assert.ok(dayOptions(sat,'2026-12-26','any',4,20,NOW,{})[2].round)});
+test('fees follow the season and weekend',()=>{const c=COURSES[1],m=COURSES[2];assert.equal(fee(c,'2026-12-26').pounds,120);assert.equal(fee(c,'2027-06-05').pounds,265);assert.equal(fee(c,'2027-06-07').pounds,245);assert.equal(fee(c,'2027-05-01'),null);assert.equal(fee(m,'2026-12-26').about,true);assert.equal(fee(m,'2027-01-02').pounds,150)});
+test('club notices are read',()=>{assert.deepEqual(readStatus('Course open, 16 holes winter greens until next course inspection. Fairway mats in use.'),{closed:false,greens:true,mats:true});
+ assert.deepEqual(readStatus('Championship & St Olaf Course: Frost Courses (Mats in use on fairway)'),{closed:false,greens:true,mats:true});assert.equal(readStatus('Course closed due to frost').closed,true);assert.equal(readStatus('Course open').closed,false)});
+test('status counts today and tomorrow only; closed today leaves the course out',()=>{const s=t=>({status:[{text:t}]}),now='2026-12-25T07:00',on=(day,t)=>dayOptions(all3(),day,'any',4,20,now,s(t))[0];
+ assert.equal(on('2026-12-25','Winter greens').round.score,90);assert.match(on('2026-12-25','Course closed').why,/closed/);
+ assert.equal(dayOptions(all3(),'2026-12-25','any',4,20,'2026-12-23T07:00',s('Winter greens'))[0].round.score,100)});
+test('a long drive rules out early tee times today',()=>{const o=dayOptions(all3(),'2026-12-25','any',4,20,'2026-12-25T08:30',{drive:[20,80,120]});assert.equal(o[0].round.time.slice(11),'09:00');assert.equal(o[1].round.time.slice(11),'10:00');assert.equal(o[2].why,'No time left in daylight');
+ assert.match(dayOptions(all3(),'2026-12-25',9,4,20,'2026-12-25T08:30',{drive:[20,80,120]})[1].why,/Too far/)});
+test('confidence falls as the forecasts disagree',()=>{const d=make({wind_speed_10m:18,wind_gusts_10m:27}),q={...scoreRound(links,d,S,4,20),time:d.hourly.time[S]},sp=w=>{const h={time:d.hourly.time};for(let m=0;m<20;m++){const k=m?'_member'+m:'';h['wind_speed_10m'+k]=h.time.map(()=>18+w*(m-9.5)/9.5);h['precipitation'+k]=h.time.map(()=>0)}return {hourly:h}};
+ const a=confidence(q,sp(1),4,20),b=confidence(q,sp(14),4,20);assert.equal(a.level,'high');assert.equal(b.level,'low');assert.ok(b.score[0]<a.score[0]&&a.score[0]<=q.score&&a.score[1]>=q.score);assert.equal(confidence(q,null,4,20),null)});
