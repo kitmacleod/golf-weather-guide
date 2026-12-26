@@ -27,7 +27,9 @@ export const feesChanged=(text,amounts)=>amounts.some(a=>!new RegExp('£\\s*'+a+
 async function get(url){
   const r=await fetch(url,{headers:{'user-agent':'golf-weather-guide status check'},signal:AbortSignal.timeout(30000)});
   if(!r.ok) throw new Error('HTTP '+r.status);
-  return plain(await r.text());
+  const html=await r.text();
+  if (process.env.DEBUG) for (const m of html.matchAll(/winter green|inspection/gi)) console.log('RAW',JSON.stringify(html.slice(Math.max(0,m.index-500),m.index+400)));
+  return plain(html);
 }
 if (import.meta.url===pathToFileURL(process.argv[1]||'').href) {
   const file=process.argv[2]||'status.json', old=existsSync(file)?JSON.parse(readFileSync(file,'utf8')):{courses:{}}, now=new Date().toISOString(), courses={};
