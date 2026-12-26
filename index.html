@@ -642,11 +642,12 @@ async function extras(){
   const [st,sp,met,feeds]=await Promise.all([get('status',STATUS_URL,d=>d.courses),weather('spread',SPREAD_API),weather('met',MET_API),get('feeds',FEEDS_URL,d=>d.sources)]);
   if(st) me.status=COURSES.map(c=>st.courses[c.name]);
   if(sp) me.spread=sp;
-  if(met) others.met={label:'Met Office*',courses:met.map(d=>d&&fromOpenMeteo(d))};
   const direct=n=>feeds?.sources[n]&&Date.now()-Date.parse(feeds.sources[n].fetched)<864e5?COURSES.map(c=>feeds.sources[n].courses[c.name]):null;
-  if(direct('metoffice')) others.met={label:'Met Office',courses:direct('metoffice')};
+  const own=direct('metoffice')||[], late=COURSES.map((c,i)=>!own[i]&&met?.[i]?fromOpenMeteo(met[i]):null);
+  if(own.some(Boolean)) others.met={label:'Met Office',courses:own};
+  if(late.some(Boolean)) others.metLate={label:'Met Office*',courses:late};
   if(direct('openweather')) others.openweather={label:'OpenWeather',courses:direct('openweather')};
-  $('credit').innerHTML=(direct('metoffice')?'Powered by Met Office data. ':met?'*Met Office forecast through Open-Meteo, which arrives about four hours late (<a href="https://open-meteo.com/en/docs/ukmo-api">CC BY-SA 4.0</a>). ':'')+(direct('openweather')?'Weather data provided by <a href="https://openweathermap.org/">OpenWeather</a>.':'');
+  $('credit').innerHTML=(others.met?'Powered by Met Office data. ':'')+(others.metLate?'*Met Office forecast through Open-Meteo, which arrives about four hours late (<a href="https://open-meteo.com/en/docs/ukmo-api">CC BY-SA 4.0</a>). ':'')+(direct('openweather')?'Weather data provided by <a href="https://openweathermap.org/">OpenWeather</a>.':'');
   draw();
 }
 // Drop saved forecasts for courses that are no longer shown.
