@@ -66,7 +66,7 @@ summary{cursor:pointer;font-weight:600;min-height:44px;align-content:center}
     <p class="why" id="why"></p>
     <div class="set">
       <label>Tee off <select id="tee"></select></label>
-      <label>Round <select id="len"><option value="4">18 holes, 4 hours</option><option value="2">9 holes, 2 hours</option></select></label>
+      <label>Round takes <select id="len"><option value="2">2 hours, 9 holes</option><option value="2.5">2½ hours, quick 18</option><option value="3">3 hours</option><option value="3.5">3½ hours</option><option value="4" selected>4 hours, medal</option><option value="4.5">4½ hours</option><option value="5">5 hours, busy course</option></select></label>
       <label>Average wind I'm happy with <select id="max"><option value="10">Up to 10 mph</option><option value="20">Up to 20 mph</option><option value="30">Up to 30 mph</option></select></label>
       <label>Show wind in <select id="unit"><option value="mph">mph</option><option value="kmh">km/h</option></select></label>
     </div>
@@ -86,7 +86,7 @@ summary{cursor:pointer;font-weight:600;min-height:44px;align-content:center}
     <p>Every course starts at 100 and loses points for each thing that would spoil the round. The points are a starting judgement and have not yet been checked against real rounds.</p>
     <ul>
       <li>Average wind is light below 10 mph (16 km/h), moderate from 10, strong from 20 (32 km/h) and very tricky from 30 (48 km/h). Your wind setting decides how soon wind and gusts cost points. At 30 mph or more a course is never rated better than tough.</li>
-      <li>Suggested tee times always finish at least half an hour before that day's sunset at that course.</li>
+      <li>Suggested tee times always finish at least half an hour before that day's sunset at that course, using the round length you set.</li>
       <li>Temperature costs points below 12°C, and rain costs points for each millimetre during the round.</li>
       <li>Wet ground uses the rain in the 24 hours before you tee off, plus half of the 24 hours before that. Links courses drain fast, so they lose about half as much as parkland.</li>
       <li>Frost looks at ground temperature over the two nights before the round. A hard frost still counts the next day, because greens can stay out of use until the soil has thawed.</li>
@@ -153,15 +153,15 @@ function frost(h,s,len){
   if (Math.min(...night)<=2) return {pts:0,text:'Close to frost overnight'};
   return {pts:0,text:'None'};
 }
-// Score one round. s = index of the tee-off hour. Hourly rain and gusts cover the hour before their timestamp.
+// Score one round. s = index of the tee-off hour, len = hours it takes (halves allowed; the weather of a part hour counts in full). Hourly rain and gusts cover the hour before their timestamp.
 function scoreRound(course,data,s,len,max){
-  const h=data.hourly, day=h.time[s].slice(0,10), d=data.daily.time.indexOf(day);
-  const inst=k=>nums(h[k].slice(s,s+len+1)), past=k=>nums(h[k].slice(s+1,s+len+1));
+  const n=Math.ceil(len), h=data.hourly, day=h.time[s].slice(0,10), d=data.daily.time.indexOf(day);
+  const inst=k=>nums(h[k].slice(s,s+n+1)), past=k=>nums(h[k].slice(s+1,s+n+1));
   const wind=inst('wind_speed_10m'), gust=past('wind_gusts_10m'), temp=inst('temperature_2m'), feel=inst('apparent_temperature'), rain=past('precipitation');
-  if (wind.length<len+1||gust.length<len||temp.length<len+1||rain.length<len) return null;
+  if (wind.length<n+1||gust.length<n||temp.length<n+1||rain.length<n) return null;
   const avg=sum(wind)/wind.length, maxG=Math.max(...gust), t=sum(temp)/temp.length, mm=sum(rain);
   const r24=sum(nums(h.precipitation.slice(Math.max(0,s-23),s+1))), r48=sum(nums(h.precipitation.slice(Math.max(0,s-47),Math.max(0,s-23))));
-  const fr=frost(h,s,len);
+  const fr=frost(h,s,n);
   const f=[
     {id:'wind',label:'Average wind',text:'',value:avg,pts:curve(avg,WIND[max])},
     {id:'gust',label:'Gusts',text:'',value:maxG,pts:curve(maxG-max,[[0,0],[10,8],[20,25],[30,50],[40,80]])},
@@ -178,7 +178,7 @@ function scoreRound(course,data,s,len,max){
   if (late||early>.35) f.push({id:'dark',label:'Daylight',text:dark?'Finishes after sunset':late?'Finishes too close to sunset':'Starts before sunrise',value:1,pts:40});
   let score=Math.max(0,Math.round(100-sum(f.map(x=>x.pts))));
   if (avg>=VERY_TRICKY) score=Math.min(score,54);
-  return {course,s,score,factors:f,avg,gust:maxG,temp:t,rain:mm,frost:fr,late,dir:meanDirection(h.wind_direction_10m.slice(s,s+len+1),h.wind_speed_10m.slice(s,s+len+1))};
+  return {course,s,score,factors:f,avg,gust:maxG,temp:t,rain:mm,frost:fr,late,dir:meanDirection(h.wind_direction_10m.slice(s,s+n+1),h.wind_speed_10m.slice(s,s+n+1))};
 }
 const verdict=n=>n>=75?'Good':n>=55?'Playable':n>=35?'Tough':'One to miss';
 // Hours a round can start in daylight on a day, leaving out hours already gone. now = 'YYYY-MM-DDTHH:MM' in UK time.

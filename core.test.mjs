@@ -32,3 +32,7 @@ test('rounds finish at least half an hour before sunset',()=>{const d=make();ass
 test('outlook gives every course each day and leaves out rounds that end too late',()=>{const all=[make(),make({wind_speed_10m:30}),make({wind_speed_10m:20})],days=['2026-12-24','2026-12-25'];
  const o=outlook(all,days,'any',4,20,'2026-12-24T12:00');assert.deepEqual(o[0].cells,[null,null,null]);assert.equal(o[1].best.course.name,'Peterculter');assert.ok(o[1].cells.every((q,i)=>q.course===COURSES[i]));
  assert.equal(outlook(all,days,'13',4,20,'2026-12-24T12:00')[1].best,null)});
+test('round length sets the latest tee time and which weather counts',()=>{const d=make({precipitation:i=>i===S+3?4:0});
+ assert.equal(clock(lastTee(d,'2026-12-25',2.5)),'12:28');assert.equal(clock(lastTee(d,'2026-12-25',5)),'09:58');
+ assert.deepEqual(startHours(d,'2026-12-25',2.5,'2026-12-24T21:00'),[9,10,11,12]);assert.deepEqual(startHours(d,'2026-12-25',5,'2026-12-24T21:00'),[9]);
+ assert.ok(pts(scoreRound(links,d,S,2.5,20),'rain')>0);assert.equal(pts(scoreRound(links,d,S,2,20),'rain'),0)});
