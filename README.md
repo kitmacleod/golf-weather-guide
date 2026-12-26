@@ -7,6 +7,9 @@ Open it at https://kitmacleod.github.io/golf-weather-guide/
 - Courses: Peterculter, Cruden Bay and Moray (Lossiemouth). To add or swap one, edit the `COURSES` list in `index.html`.
 - Scores average wind, gusts, temperature, rain during the round, rain beforehand and frost. The points are a starting judgement, not yet checked against real rounds.
 - Average wind is banded at 10, 20 and 30 mph, tee times finish at least half an hour before sunset for the round length you set (2 to 5 hours), and the outlook covers today and the next five days.
+- Visitor tee times and green fees are typed into `COURSES` from the clubs' own pages, and need checking each season. Two fees marked `about` come from other listings.
+- Course status is read from the Peterculter and Cruden Bay websites four times a day by the "Course status" workflow, which writes `status.json` to the `status` branch. It also notices when a club's fees page changes.
+- Confidence compares the 51 members of the ECMWF ensemble. Drive times come from OSRM at routing.openstreetmap.de and postcodes from postcodes.io. A golfer's choices stay on their own device.
 - Weather data by [Open-Meteo](https://open-meteo.com/) (CC BY 4.0), fetched live in the browser with no key. The free service is for non-commercial use.
 
 Run the scoring tests with `node --test`.

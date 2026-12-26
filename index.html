@@ -258,7 +258,7 @@ function dayOptions(all,day,tee,len,max,now,me={}){
     let hours;
     if(tee==='any'){
       const fits=startHours(data,day,len,ready); hours=fits.filter(h=>h>=from);
-      if(!hours.length) return no(fits.length?`Visitors only from ${clock(from)}, too late to finish`:'No time left in daylight');
+      if(!hours.length) return no(fits.length?`Visitors only from ${clock(from)}, too late to finish`:startHours(data,day,len,now).length?'Too far to drive and still finish in daylight':'No time left in daylight');
     }else{
       const at=day+'T'+String(tee).padStart(2,'0')+':00';
       if(at<now) return no('That tee time has passed');
@@ -372,7 +372,7 @@ function info(course,i,q){
   else out.push('No course status published. Ring to check.');
   if(!me.member[i]){
     out.push(f?`Visitor green fee: ${f.about?'about ':''}£${f.pounds}${f.other?' ('+esc(f.other)+')':''}.${f.about?' Not from the club\'s own page, so ask.':''}${st?.feesChanged?' The club has changed its fees page since this was checked.':''}${course.feesPage?' '+link(course.feesPage,'Fees page'):''}`:'Visitor green fee: ask the club.');
-    const v=course.visitors[weekday(day)]; if(v) out.push(`Visitors tee off from ${clock(v)} today of the week.`.replace(' today of the week',' on '+['Sundays','Mondays','Tuesdays','Wednesdays','Thursdays','Fridays','Saturdays'][weekday(day)]));
+    const v=course.visitors[weekday(day)]; if(v) out.push(`Visitors tee off from ${clock(v)} on ${['Sundays','Mondays','Tuesdays','Wednesdays','Thursdays','Fridays','Saturdays'][weekday(day)]}.`);
   }
   out.push(`Phone: ${link('tel:'+course.phone.replace(/ /g,''),esc(course.phone))}`);
   return `<ul class="info">${out.map(x=>`<li>${x}</li>`).join('')}</ul>`;
