@@ -93,9 +93,10 @@ h1{font-size:clamp(32px,5vw,50px);line-height:1.05;font-weight:800;margin:14px 0
 .set label{display:grid;gap:3px;font-size:14px}
 figure{margin:0 0 14px}figcaption{font-size:15px;margin-top:6px}
 #map{width:100%;height:auto;display:block}
-#map text{fill:var(--ink);font-weight:600}
+#map text{fill:var(--ink);font-weight:600}#map>text{paint-order:stroke;stroke:var(--land);stroke-width:4px;stroke-linejoin:round}
 .plan{padding-top:28px}.plan h2{font-size:28px;line-height:1.15;margin:0 0 6px}.plan>p{margin:0 0 12px;max-width:70ch}
-.row{display:grid;grid-template-columns:120px repeat(3,minmax(0,1fr));gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+#grid{overflow-x:auto}
+.row{display:grid;grid-template-columns:120px repeat(var(--n,3),minmax(0,1fr));min-width:calc(120px + var(--n,3)*120px);gap:8px;padding:8px 0;border-top:1px solid var(--line)}
 .row.heads{border:0;padding-bottom:4px;align-items:end}.heads span{display:block;font-size:14px;color:var(--soft)}
 .row button{align-self:start;padding:6px 10px}
 .cell{padding:8px 10px;border-radius:6px;font-size:15px;line-height:1.4}.cell p{margin:0}.cell b{font-size:24px;line-height:1.1}.cell span{display:block}.cell i{font-style:normal;white-space:nowrap}
@@ -121,7 +122,7 @@ a{color:inherit}
 .foot p,.foot li{max-width:70ch}
 .cols{display:grid;grid-template-columns:1.4fr .8fr 1.2fr;gap:8px 40px;margin-top:16px;padding-top:14px;border-top:1px solid var(--soft)}.cols h2{font-size:18px;margin:8px 0 4px}.cols p{margin:0 0 8px}.cols ul{list-style:none;margin:0;padding:0}.cols li{padding:3px 0}
 summary{cursor:pointer;font-weight:600;min-height:44px;align-content:center}
-#you{margin:-8px 0 16px;max-width:560px}fieldset{border:0;padding:0;margin:4px 0 12px}legend,#start label{font-size:14px;padding:0}
+#you,#mine{margin:0 0 6px;max-width:560px}#you{margin-top:-8px}#mine h3{font-size:16px;margin:12px 0 4px}#list{list-style:none;margin:0;padding:0}#list li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 0;border-bottom:1px solid var(--line)}#list small{display:block;font-size:14px}#add label{display:block;font-size:14px}#add .go{align-items:end}#add input{font:16px Overpass,"Segoe UI",sans-serif;width:100%;min-height:44px;padding:6px 12px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px}#add span{flex:1 1 190px}#add select{width:100%}#found{font-weight:600;margin:8px 0}#found:empty{display:none}fieldset{border:0;padding:0;margin:4px 0 12px}legend,#start label{font-size:14px;padding:0}
 #member{display:flex;flex-wrap:wrap;gap:4px 18px}#member label{display:flex;align-items:center;gap:8px;min-height:44px}#member input{width:20px;height:20px;accent-color:var(--ink)}
 .go{display:flex;flex-wrap:wrap;gap:8px;margin-top:3px}#postcode{font:16px Overpass,"Segoe UI",sans-serif;width:130px;min-height:44px;padding:6px 12px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;text-transform:uppercase}
 #trip{font-weight:600;margin:8px 0}#trip:empty{display:none}.small{font-size:14px;margin:6px 0 0}
@@ -130,7 +131,7 @@ summary{cursor:pointer;font-weight:600;min-height:44px;align-content:center}
 #note{font-weight:600;padding:8px 0;margin:0}
 #note:empty{display:none}
 .heads strong{line-height:1.2;display:block}
-@media(max-width:600px){.row{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.row button,.heads>span{grid-column:1/-1}.row button{justify-self:start}.cell{padding:8px 6px;font-size:14px}}
+@media(max-width:600px){.row{grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:6px;min-width:0}.many .row{min-width:calc(var(--n)*106px)}.many .row button{position:sticky;left:0}.row button,.heads>span{grid-column:1/-1}.row button{justify-self:start}.cell{padding:8px 6px;font-size:14px}}
 @media(max-width:860px){.top .wrap,.courses,.cols{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -154,15 +155,25 @@ summary{cursor:pointer;font-weight:600;min-height:44px;align-content:center}
       <p id="trip" role="status"></p>
       <p class="small">Your choices are kept on this device only. To work out the drive, your postcode goes to postcodes.io and your position to the OpenStreetMap routing service.</p>
     </details>
+    <details id="mine"><summary id="mineline">Choose or add courses</summary>
+      <ul id="list"></ul>
+      <form id="add"><h3>Add your own course</h3>
+        <div class="go"><span><label for="cname">Course name</label><input id="cname" maxlength="30" autocomplete="off"></span>
+        <span><label for="cplace">Its postcode or nearest place</label><input id="cplace" maxlength="60" autocomplete="off"></span>
+        <span><label for="ctype">Type of course</label><select id="ctype" autocomplete="off"><option value="park">Parkland or heath</option><option value="links">Links</option></select></span>
+        <button>Find and add</button></div></form>
+      <p id="found" role="status"></p><div id="hits" class="go"></div>
+      <p class="small">UK places only, up to three added courses, kept on this device. The place you type goes to postcodes.io. Check status, visitor times and fees with the club.</p>
+    </details>
     <p id="note" role="status"></p>
   </div>
   <figure>
-    <svg id="map" viewBox="0 0 600 430" role="img" aria-label="Map of north-east Scotland with each course and its score"></svg>
+    <svg id="map" viewBox="0 0 600 430" role="img" aria-label="Map with each course and its score"></svg>
     <figcaption>The number at each course is its score out of 100. Higher is better.</figcaption></figure>
 </div></header>
 <main>
 <section class="wrap plan"><h2>Plan the next five days</h2>
-  <p>The best round at each course each day. Yellow is the best course that day. Choose a day to see it in full. Confidence says how far 51 versions of the forecast agree.</p>
+  <p>The best round at each course each day. Yellow is the best course that day. With more than three courses, swipe the table sideways on a phone. Choose a day to see it in full. Confidence says how far 51 versions of the forecast agree.</p>
   <div id="grid"></div></section>
 <div class="wrap courses" id="courses"></div>
 </main>
@@ -180,6 +191,7 @@ summary{cursor:pointer;font-weight:600;min-height:44px;align-content:center}
       <li>Course status is read from the Peterculter and Cruden Bay websites four times a day. For today and tomorrow, winter greens cost 10 points and mats 3. A closed course is left out today. I found no status page for Moray.</li>
       <li>Confidence compares 51 versions of the forecast. The likely score is the range that most of them fall in.</li>
       <li>The comparison scores the same round on each service's wind, gusts, temperature and rain. Frost and wet ground always come from Open-Meteo.</li>
+      <li>For a course you add, everything from the forecast works the same way, but the app holds no status, visitor times or fees for it. If you give a place name, the forecast is for the middle of that place.</li>
       <li>Drive times assume clear roads. For today, tee times you couldn't reach are left out.</li>
       <li>Snow on the ground, thunder, thick fog and a tee time outside the daylight all cost heavily.</li>
       <li>75 or more is good, 55 is playable, 35 is tough, and below that is one to miss.</li>
@@ -194,31 +206,43 @@ summary{cursor:pointer;font-weight:600;min-height:44px;align-content:center}
     <section><h2>Sources</h2>
       <p>Weather from <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). <span id="stamp"></span> It is kept for two hours before a new one is fetched.</p>
       <p id="credit"></p>
-      <p>Drive times from <a href="https://routing.openstreetmap.de/about.html">OSRM</a>, using data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (<a href="https://www.openstreetmap.org/fixthemap">fix the map</a>).</p></section>
+      <p>Drive times from <a href="https://routing.openstreetmap.de/about.html">OSRM</a>, using data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (<a href="https://www.openstreetmap.org/fixthemap">fix the map</a>). Places from <a href="https://postcodes.io/">postcodes.io</a>, which contains OS and Royal Mail data © Crown copyright and database right. Coastline from Natural Earth.</p></section>
   </div>
 </div></footer>
+<script src="coast.js"></script>
 <script id="core">
-// Add or swap a course here.
+// The courses everyone sees. People can add their own in the app, kept on their device.
 // drain: share of recent rain that still matters (links are sandy). gate: clubhouse, for the drive.
 // visitors: earliest visitor tee time by weekday (0 = Sunday). fees: visitor 18 holes, checked on 26 December 2026;
 // about = not from the club's own current page. scripts/course-status.mjs warns when a club's fee page changes.
-const COURSES = [
-  {name:'Peterculter', kind:'Parkland by the River Dee', lat:57.0886, lon:-2.2676, drain:1, label:[-122,30], gate:[-2.2674,57.0876],
+const BUILT_IN = [
+  {name:'Peterculter', kind:'Parkland by the River Dee', lat:57.0886, lon:-2.2676, drain:1, gate:[-2.2674,57.0876],
    phone:'01224 735245', statusPage:'https://www.petercultergolfclub.co.uk/course', visitors:{},
    fees:[{from:'2026-01-01',to:'2027-12-31',week:35,about:true}]},
-  {name:'Cruden Bay', kind:'Links on the Buchan coast', lat:57.4185, lon:-1.8590, drain:.5, label:[-150,-4], gate:[-1.8622,57.4144],
+  {name:'Cruden Bay', kind:'Links on the Buchan coast', lat:57.4185, lon:-1.8590, drain:.5, gate:[-1.8622,57.4144],
    phone:'01779 812285', statusPage:'https://crudenbaygolfclub.co.uk/visitors/visitor-information/', feesPage:'https://crudenbaygolfclub.co.uk/visitors/green-fees', visitors:{6:14,0:12.5},
    fees:[{from:'2026-11-02',to:'2027-03-28',week:120},{from:'2027-03-29',to:'2027-04-30',week:170,end:175},{from:'2027-05-02',to:'2027-10-04',week:245,end:265},{from:'2027-10-06',to:'2027-10-31',week:170,end:175}]},
-  {name:'Moray, Lossiemouth', kind:'Links on the Moray Firth', lat:57.7190, lon:-3.3160, drain:.5, label:[-70,62], gate:[-3.2967,57.7206],
+  {name:'Moray, Lossiemouth', kind:'Links on the Moray Firth', lat:57.7190, lon:-3.3160, drain:.5, gate:[-3.2967,57.7206],
    phone:'01343 812018', feesPage:'https://www.moraygolf.co.uk/green-fees', visitors:{},
    fees:[{from:'2026-11-01',to:'2026-12-31',week:80,about:true},{from:'2027-01-01',to:'2027-03-31',week:150,other:'New Course £70'},{from:'2027-04-01',to:'2027-10-31',week:240,other:'New Course £120'},{from:'2027-11-01',to:'2027-12-31',week:150,other:'New Course £70'}]},
 ];
+const MOST_ADDED = 3; // each course uses more of the free weather allowance
+const ownCourse=o=>({name:o.name,kind:(o.links?'Links':'Parkland')+', '+o.place,lat:o.lat,lon:o.lon,drain:o.links?.5:1,gate:[o.lon,o.lat],visitors:{},fees:[],own:true});
+// Built-in courses that are not hidden, then the ones this person added.
+function pickCourses(saved){
+  const mine=(Array.isArray(saved?.own)?saved.own:[]).filter(o=>o&&typeof o.name==='string'&&typeof o.place==='string'&&Number.isFinite(o.lat)&&Number.isFinite(o.lon)).slice(0,MOST_ADDED).map(ownCourse);
+  const shown=BUILT_IN.filter(c=>!saved?.hidden?.includes?.(c.name)), all=[...shown,...mine];
+  return all.length?all:BUILT_IN;
+}
+let savedSettings={};
+try{savedSettings=JSON.parse(localStorage.getItem('golf-settings'))||{}}catch{}
+const COURSES = pickCourses(savedSettings);
 const VARS = ['temperature_2m','apparent_temperature','precipitation','snow_depth','wind_speed_10m','wind_gusts_10m','cloud_cover','visibility','weather_code','soil_temperature_0cm','is_day'];
-const API = 'https://api.open-meteo.com/v1/forecast?latitude='+COURSES.map(c=>c.lat)+'&longitude='+COURSES.map(c=>c.lon)+'&hourly='+VARS+'&daily=sunrise,sunset&past_days=2&forecast_days=6&wind_speed_unit=mph&timezone=Europe%2FLondon';
+const API = cs=>'https://api.open-meteo.com/v1/forecast?latitude='+cs.map(c=>c.lat)+'&longitude='+cs.map(c=>c.lon)+'&hourly='+VARS+'&daily=sunrise,sunset&past_days=2&forecast_days=6&wind_speed_unit=mph&timezone=Europe%2FLondon';
 // 51 versions of the same forecast, to see how far they agree.
-const SPREAD_API = 'https://ensemble-api.open-meteo.com/v1/ensemble?latitude='+COURSES.map(c=>c.lat)+'&longitude='+COURSES.map(c=>c.lon)+'&hourly=wind_speed_10m,precipitation&models=ecmwf_ifs025_ensemble&past_days=2&forecast_days=6&wind_speed_unit=mph&timezone=Europe%2FLondon';
+const SPREAD_API = cs=>'https://ensemble-api.open-meteo.com/v1/ensemble?latitude='+cs.map(c=>c.lat)+'&longitude='+cs.map(c=>c.lon)+'&hourly=wind_speed_10m,precipitation&models=ecmwf_ifs025_ensemble&past_days=2&forecast_days=6&wind_speed_unit=mph&timezone=Europe%2FLondon';
 // Met Office forecast through Open-Meteo, used until the direct feed below has one.
-const MET_API = 'https://api.open-meteo.com/v1/forecast?latitude='+COURSES.map(c=>c.lat)+'&longitude='+COURSES.map(c=>c.lon)+'&hourly=temperature_2m,precipitation,wind_speed_10m,wind_gusts_10m&models=ukmo_seamless&forecast_days=6&wind_speed_unit=mph&timezone=Europe%2FLondon';
+const MET_API = cs=>'https://api.open-meteo.com/v1/forecast?latitude='+cs.map(c=>c.lat)+'&longitude='+cs.map(c=>c.lon)+'&hourly=temperature_2m,precipitation,wind_speed_10m,wind_gusts_10m&models=ukmo_seamless&forecast_days=6&wind_speed_unit=mph&timezone=Europe%2FLondon';
 const FEEDS_URL = 'https://raw.githubusercontent.com/kitmacleod/golf-weather-guide/status/forecasts.json';
 const STATUS_URL = 'https://raw.githubusercontent.com/kitmacleod/golf-weather-guide/status/status.json';
 
@@ -348,7 +372,8 @@ const fromOpenMeteo=d=>({time:d.hourly.time,temp:d.hourly.temperature_2m,wind:d.
 // tee = 'any' or an hour. me = {member:[], drive:[minutes], status:[], spread:[]}, each in COURSES order.
 function dayOptions(all,day,tee,len,max,now,me={}){
   return COURSES.map((course,i)=>{
-    const data=all[i], base=data.hourly.time.indexOf(day+'T00:00'), ahead=Math.round((Date.parse(day)-Date.parse(now.slice(0,10)))/864e5);
+    const data=all[i]; if(!data) return {course,i,why:'No forecast yet'};
+    const base=data.hourly.time.indexOf(day+'T00:00'), ahead=Math.round((Date.parse(day)-Date.parse(now.slice(0,10)))/864e5);
     const drive=me.drive?.[i], ready=Number.isFinite(drive)?plusMinutes(now,drive):now, from=me.member?.[i]?0:course.visitors[weekday(day)]||0;
     const no=why=>({course,i,why,data});
     const st=ahead<=1?readStatus(me.status?.[i]?.text):null;
@@ -408,16 +433,25 @@ $('tee').innerHTML='<option value="any">Best time in daylight</option>'+Array.fr
 for(const k of['tee','len','max','unit']){ if(saved[k]&&[...$(k).options].some(o=>o.value===saved[k])) $(k).value=saved[k]; else if(k==='max') $(k).value='20';
   $(k).addEventListener('change',()=>{keep();draw()}); }
 
-const COAST=[[-4.5,57.5],[-4.22,57.49],[-4.05,57.56],[-3.87,57.59],[-3.63,57.66],[-3.5,57.7],[-3.35,57.727],[-3.27,57.722],[-3.09,57.675],[-2.96,57.68],[-2.82,57.693],[-2.69,57.685],[-2.52,57.668],[-2.3,57.695],[-2.11,57.697],[-2,57.698],[-1.93,57.677],[-1.82,57.61],[-1.77,57.505],[-1.85,57.41],[-1.93,57.35],[-1.98,57.31],[-2.05,57.2],[-2.05,57.14],[-2.2,56.96],[-2.3,56.86],[-4.5,56.86]];
-const X=l=>(l+4)/(2.55)*600, Y=l=>(57.93-l)/(1)*430;
+// Draws whichever part of the UK holds the courses, and finds each label a clear space.
+const TOWNS=[['Aberdeen',-2.1,57.15],['Inverness',-4.22,57.48],['Peterhead',-1.79,57.51],['Dundee',-2.97,56.46],['Perth',-3.43,56.4],['Edinburgh',-3.19,55.95],['Glasgow',-4.25,55.86],['Oban',-5.47,56.41],['Dumfries',-3.61,55.07],['Newcastle',-1.61,54.97],['Belfast',-5.93,54.6],['Leeds',-1.55,53.8],['Manchester',-2.24,53.48],['Liverpool',-2.99,53.41],['Norwich',1.3,52.63],['Birmingham',-1.9,52.48],['Cardiff',-3.18,51.48],['Bristol',-2.59,51.45],['London',-.13,51.51],['Southampton',-1.4,50.9],['Plymouth',-4.14,50.37],['Thurso',-3.52,58.59]];
 function drawMap(r,shut=[]){
-  const land=COAST.map(([a,b])=>X(a).toFixed(0)+','+Y(b).toFixed(0)).join(' ');
-  $('map').innerHTML=`<polygon points="${land}" fill="var(--land)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/>`+
-   [['Aberdeen',-2.1,57.15,-76,-4],['Inverness',-3.98,57.45,0,12],['Peterhead',-1.79,57.51,-74,2]].map(([n,a,b,dx,dy])=>`<text x="${X(a)+dx}" y="${Y(b)+dy}" style="font-size:15px;font-weight:400;opacity:.75">${n}</text>`).join('')+
-   r.map((q,i)=>{const x=X(q.course.lon),y=Y(q.course.lat),[lx,ly]=q.course.label;
-    return `<g transform="translate(${x} ${y})"><circle r="19" fill="${i?'var(--bg)':'var(--gorse)'}" stroke="var(--ink)" stroke-width="2"/><text y="6" text-anchor="middle" style="font-size:17px;font-weight:800;${i?'':'fill:#12303b'}">${q.score}</text>
-    <text x="${lx+(lx>0?20:0)}" y="${ly}" style="font-size:18px">${esc(q.course.name)}</text></g>`}).join('')+
-   shut.map(o=>{const [lx,ly]=o.course.label;return `<g transform="translate(${X(o.course.lon)} ${Y(o.course.lat)})"><circle r="9" fill="var(--soft)" stroke="var(--ink)" stroke-width="2"/><text x="${lx}" y="${ly}" style="font-size:18px">${esc(o.course.name)}</text></g>`}).join('');
+  const W=600,H=430,all=[...r.map(q=>q.course),...shut.map(o=>o.course)], lats=all.map(c=>c.lat), lons=all.map(c=>c.lon);
+  const mid=[(Math.min(...lons)+Math.max(...lons))/2,(Math.min(...lats)+Math.max(...lats))/2], k=Math.cos(mid[1]*Math.PI/180);
+  const tall=Math.max(1,(Math.max(...lats)-Math.min(...lats))*1.5,(Math.max(...lons)-Math.min(...lons))*k*H/W*1.6), z=H/tall; // degrees of latitude in view
+  const X=l=>W/2+(l-mid[0])*k*z, Y=l=>H/2-(l-mid[1])*z, taken=[], out=[];
+  const hits=b=>b[0]<4||b[1]<4||b[2]>W-4||b[3]>H-4||taken.some(t=>b[0]<t[2]&&b[2]>t[0]&&b[1]<t[3]&&b[3]>t[1]);
+  const place=(text,x,y,gap,size)=>{ const w=text.length*size*.56, h=size*1.15;
+    for(const [a,b] of [[x-gap-w,y-h/2],[x+gap,y-h/2],[x-w/2,y+gap],[x-w/2,y-gap-h],[x-gap-w,y+gap*.6],[x+gap,y+gap*.6]]){const box=[a,b,a+w,b+h]; if(!hits(box)){taken.push(box);return [a,b+h*.8,w]}}
+    return null};
+  const label=(text,p,size,quiet)=>p&&`<text x="${p[0].toFixed(1)}" y="${p[1].toFixed(1)}" style="font-size:${size}px${quiet?';font-weight:400;opacity:.75':''}">${esc(text)}</text>`;
+  const pins=[...r.map((q,i)=>({c:q.course,score:q.score,top:!i})),...shut.map(o=>({c:o.course}))].map(q=>({...q,x:X(q.c.lon),y:Y(q.c.lat),g:q.score===undefined?9:19}));
+  for(const q of pins) taken.push([q.x-q.g,q.y-q.g,q.x+q.g,q.y+q.g]);
+  for(const q of [...pins].reverse()) out.push(`<g transform="translate(${q.x.toFixed(1)} ${q.y.toFixed(1)})">${q.score===undefined?'<circle r="9" fill="var(--soft)" stroke="var(--ink)" stroke-width="2"/>':`<circle r="19" fill="${q.top?'var(--gorse)':'var(--bg)'}" stroke="var(--ink)" stroke-width="2"/><text y="6" text-anchor="middle" style="font-size:17px;font-weight:800;${q.top?'fill:#12303b':''}">${q.score}</text>`}</g>`);
+  for(const q of pins) out.push(label(q.c.name,place(q.c.name,q.x,q.y,q.g+7,18),18));
+  for(const [n,lo,la] of TOWNS){const x=X(lo),y=Y(la); if(x>10&&x<W-10&&y>10&&y<H-10&&!hits([x-4,y-4,x+4,y+4])){const at=place(n,x,y,7,15); if(at) out.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.5" fill="var(--ink)" opacity=".6"/>`,label(n,at,15,true))}}
+  const land=COAST.filter(p=>p.some(([a,b])=>X(a)>-W&&X(a)<2*W&&Y(b)>-H&&Y(b)<2*H)).map(p=>'M'+p.map(([a,b])=>X(a).toFixed(1)+' '+Y(b).toFixed(1)).join('L')+'Z').join('');
+  $('map').innerHTML=`<path d="${land}" fill="var(--land)" stroke="var(--ink)" stroke-width="${tall>3?.7:1.5}" stroke-linejoin="round"/>`+out.filter(Boolean).join('');
 }
 function chart(q,len){
   const h=q.data.hourly, from=Math.max(0,q.base-24), n=48, W=360,H=150,b=118, x=i=>i/n*W, gy=v=>b-Math.min(v,60)/60*96;
@@ -429,13 +463,14 @@ function chart(q,len){
 }
 const me={member:COURSES.map(c=>!!saved.member?.[c.name]),drive:COURSES.map(c=>saved.trip?.minutes?.[c.name]),status:[],spread:[]};
 const others={}; // name: {label, courses: forecasts in COURSES order}
-const keep=()=>store.set('golf-settings',{...saved,tee:$('tee').value,len:$('len').value,max:$('max').value,unit:$('unit').value,member:Object.fromEntries(COURSES.map((c,i)=>[c.name,me.member[i]])),trip:saved.trip});
-$('member').innerHTML=COURSES.map((c,i)=>`<label><input type="checkbox" id="member${i}"${me.member[i]?' checked':''}>${esc(c.name)}</label>`).join('');
-COURSES.forEach((c,i)=>$('member'+i).addEventListener('change',e=>{me.member[i]=e.target.checked;keep();draw()}));
+const keep=()=>store.set('golf-settings',{...saved,tee:$('tee').value,len:$('len').value,max:$('max').value,unit:$('unit').value,member:{...saved.member,...Object.fromEntries(COURSES.map((c,i)=>[c.name,me.member[i]]))},trip:saved.trip});
+$('member').innerHTML=COURSES.map((c,i)=>c.own?'':`<label><input type="checkbox" id="member${i}"${me.member[i]?' checked':''}>${esc(c.name)}</label>`).join('');
+$('member').closest('fieldset').hidden=COURSES.every(c=>c.own);
+COURSES.forEach((c,i)=>$('member'+i)?.addEventListener('change',e=>{me.member[i]=e.target.checked;keep();draw()}));
 $('postcode').value=saved.trip?.postcode||'';
 function youLine(){
-  const m=COURSES.filter((c,i)=>me.member[i]).map(c=>c.name.split(',')[0]);
-  $('youline').textContent=(m.length===COURSES.length?'Member at every course':m.length?'Member at '+m.join(' and '):'Visitor at every course')+(saved.trip?', driving from '+(saved.trip.postcode||'your location'):', no starting point set');
+  const clubs=COURSES.filter(c=>!c.own), m=COURSES.filter((c,i)=>me.member[i]&&!c.own).map(c=>c.name.split(',')[0]);
+  $('youline').textContent=(!clubs.length?'Travel':m.length===clubs.length?'Member at '+(clubs.length>1?'every club':m[0]):m.length?'Member at '+m.join(' and '):'Visitor at every club')+(saved.trip?', driving from '+(saved.trip.postcode||'your location'):', no starting point set');
   $('forget').hidden=!saved.trip;
 }
 async function plan(lon,lat,postcode){
@@ -446,19 +481,60 @@ async function plan(lon,lat,postcode){
   me.drive=COURSES.map(c=>saved.trip.minutes[c.name]); keep();
   $('trip').textContent=COURSES.map((c,i)=>`${c.name.split(',')[0]} ${Number.isFinite(me.drive[i])?duration(me.drive[i]):'no route'}`).join(', ')+'.'; draw();
 }
-const tripFailed=e=>{$('trip').textContent=/^No |^That /.test(e.message)?e.message:'The drive could not be worked out just now. Try again in a minute.'};
+const tripFailed=e=>{if(/^No road/.test(e.message)){delete saved.trip;me.drive=[];keep();draw()} $('trip').textContent=/^No |^That /.test(e.message)?e.message:'The drive could not be worked out just now. Try again in a minute.'};
+const tidy=v=>v.toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/(\d[A-Z]{2})$/,' $1'), isPostcode=v=>/^[A-Z]{1,2}\d[A-Z\d]? \d[A-Z]{2}$/.test(v);
+async function findPostcode(pc){
+  const j=await (await fetch('https://api.postcodes.io/postcodes/'+encodeURIComponent(pc))).json();
+  if(!Number.isFinite(j.result?.latitude)) throw new Error('That postcode was not found.');
+  return j.result;
+}
 $('start').addEventListener('submit',async e=>{e.preventDefault();$('postcode').blur();
-  const pc=$('postcode').value.toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/(\d[A-Z]{2})$/,' $1');
-  if(!/^[A-Z]{1,2}\d[A-Z\d]? \d[A-Z]{2}$/.test(pc)){$('trip').textContent='Enter a full UK postcode, such as AB10 1AB.';return}
+  const pc=tidy($('postcode').value);
+  if(!isPostcode(pc)){$('trip').textContent='Enter a full UK postcode, such as AB10 1AB.';return}
   $('trip').textContent='Working out the drive.';
-  try{const res=await fetch('https://api.postcodes.io/postcodes/'+encodeURIComponent(pc)), j=await res.json();
-    if(!Number.isFinite(j.result?.latitude)) throw new Error('That postcode was not found.');
-    $('postcode').value=pc; await plan(j.result.longitude,j.result.latitude,pc);
+  try{const at=await findPostcode(pc);
+    $('postcode').value=pc; saved.trip={postcode:pc,minutes:{}}; keep(); await plan(at.longitude,at.latitude,pc);
   }catch(x){tripFailed(x)}});
 $('here').addEventListener('click',()=>{ if(!navigator.geolocation){$('trip').textContent='This browser cannot share your location. Enter a postcode instead.';return}
   $('trip').textContent='Finding your location.';
   navigator.geolocation.getCurrentPosition(p=>plan(p.coords.longitude,p.coords.latitude,'').then(()=>{$('postcode').value=''}).catch(tripFailed),()=>{$('trip').textContent='Your location was not shared. Enter a postcode instead.'},{timeout:15000,maximumAge:6e5})});
 $('forget').addEventListener('click',()=>{delete saved.trip;me.drive=[];$('postcode').value='';$('trip').textContent='Starting point removed.';keep();draw()});
+
+// A course added since the drive was worked out has no drive time yet.
+if(saved.trip&&COURSES.some(c=>saved.trip.minutes?.[c.name]===undefined)){
+  if(saved.trip.postcode) me.finding=true, findPostcode(saved.trip.postcode).then(at=>plan(at.longitude,at.latitude,saved.trip.postcode)).then(()=>{$('trip').textContent=''}).catch(tripFailed).finally(()=>{me.finding=false;draw()});
+  else $('trip').textContent='Press "Use my location" again to add the drive to your new course.';
+}
+
+// ---- choosing and adding courses. The page reloads to pick up the change; saved forecasts are reused.
+const own=()=>Array.isArray(saved.own)?saved.own:[], hidden=()=>Array.isArray(saved.hidden)?saved.hidden:[];
+const change=said=>{keep();const kept=store.get('golf-settings');if(!kept){$('found').textContent='This browser is not letting the page save anything, so the change could not be kept.';return}try{sessionStorage.setItem('golf-said',said)}catch{}location.reload()};
+$('mineline').textContent=`${COURSES.length} course${COURSES.length>1?'s':''} shown. Choose or add courses`;
+$('list').innerHTML=[...BUILT_IN.map(c=>({name:c.name,kind:c.kind,act:hidden().includes(c.name)?'Show':'Hide'})),...own().map(o=>({name:o.name,kind:ownCourse(o).kind,act:'Remove'}))].map((c,i)=>`<li><span>${esc(c.name)}<small>${esc(c.kind)}</small></span><button type="button" data-i="${i}" aria-label="${c.act} ${esc(c.name)}">${c.act}</button></li>`).join('');
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b) return;const i=+b.dataset.i, c=BUILT_IN[i];
+  if(c){ if(hidden().includes(c.name)) saved.hidden=hidden().filter(n=>n!==c.name);
+    else if(COURSES.length<2){$('found').textContent='Keep at least one course.';return}
+    else saved.hidden=[...hidden(),c.name];
+    change(c.name+(hidden().includes(c.name)?' hidden.':' shown.'));
+  }else{ const o=own()[i-BUILT_IN.length]; if(COURSES.length<2){$('found').textContent='Keep at least one course. Show another first.';return}
+    saved.own=own().filter(x=>x!==o); if(saved.trip) delete saved.trip.minutes[o.name]; change(o.name+' removed.'); }});
+const addCourse=(name,place,lat,lon)=>{saved.own=[...own(),{name,place,lat:+lat.toFixed(4),lon:+lon.toFixed(4),links:$('ctype').value==='links'}];if(saved.trip) delete saved.trip.minutes[name];change(name+' added.')};
+$('add').addEventListener('submit',async e=>{e.preventDefault();$('hits').innerHTML='';
+  const name=$('cname').value.trim(), q=$('cplace').value.trim(), say=t=>{$('found').textContent=t};
+  if(!name) return say('Enter the name of the course.');
+  if([...BUILT_IN,...own()].some(c=>c.name.toLowerCase()===name.toLowerCase())) return say(`${name} is already in the list.`);
+  if(own().length>=MOST_ADDED) return say(`You can add up to ${MOST_ADDED} courses. Remove one first.`);
+  if(!q) return say('Enter the club\'s postcode or the nearest town or village.');
+  say('Looking for that place.');
+  try{
+    if(isPostcode(tidy(q))){const at=await findPostcode(tidy(q));return addCourse(name,at.admin_district||tidy(q),at.latitude,at.longitude)}
+    const j=await (await fetch('https://api.postcodes.io/places?limit=20&q='+encodeURIComponent(q))).json(), places=(j.result||[]).filter(x=>/City|Town|Village|Hamlet|Suburban|Settlement/i.test(x.local_type)&&Number.isFinite(x.latitude)).slice(0,6);
+    if(!places.length) return say('No UK place matched. Check the spelling or use the club\'s postcode.');
+    say('Which one is it?');
+    $('hits').innerHTML=places.map((x,i)=>`<button type="button" data-i="${i}">${esc(x.name_1)}, ${esc(x.county_unitary||x.district_borough||x.region||x.country)}</button>`).join('');
+    $('hits').onclick=e=>{const b=e.target.closest('button');if(b){const x=places[+b.dataset.i];addCourse(name,x.name_1,x.latitude,x.longitude)}};
+  }catch(x){say(/^That /.test(x.message)?x.message:'The place search could not be reached. Try again in a minute.')}});
+try{const said=sessionStorage.getItem('golf-said');if(said){sessionStorage.removeItem('golf-said');$('mine').open=true;$('found').textContent=said}}catch{}
 
 const link=(url,text)=>`<a href="${esc(url)}">${text}</a>`;
 function comparison(q,len,max){
@@ -470,6 +546,7 @@ function comparison(q,len,max){
 function info(course,i,q){
   const st=me.status[i], out=[], f=fee(course,day);
   if(q&&Number.isFinite(q.drive)) out.push(`${duration(q.drive)} drive. Leave by ${clock(Math.max(0,(q.s-q.base)-.5-q.drive/60))} to arrive half an hour early.`);
+  if(course.own){ out.push('You added this course. Check its status, visitor times and fees with the club.'); return `<ul class="info">${out.map(x=>`<li>${x}</li>`).join('')}</ul>`; }
   if(st?.text) out.push(`Club notice: ${esc(st.text)} (${link(course.statusPage,'read '+esc(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(new Date(st.checked))))})`);
   else if(course.statusPage) out.push(link(course.statusPage,'Check the course status'));
   else out.push('No course status published. Ring to check.');
@@ -485,7 +562,7 @@ function draw(){
   if(!all) return;
   const now=ukNow(), today=now.slice(0,10), len=+$('len').value, max=+$('max').value, tee=$('tee').value;
   for(const o of $('max').options) o.textContent=`Up to ${speed(+o.value)} ${unit()}`;
-  const days=all[0].daily.time.filter(d=>d>=today).slice(0,6);
+  const have=all.find(Boolean), days=have.daily.time.filter(d=>d>=today).slice(0,6);
   if(!days.length){$('head').textContent='This forecast is out of date';$('why').textContent='Connect to the internet and reload the page.';return}
   const table=outlook(all,days,tee,len,max,now,me);
   if(!days.includes(day)) day=(table.find(x=>x.best)||table[0]).day;
@@ -514,8 +591,9 @@ function draw(){
   shut.map(o=>`<section class="c"><h2>${esc(o.course.name)}</h2><p class="kind">${esc(o.course.kind)}</p><p class="v"><span class="bad">${esc(o.why)}</span></p>${info(o.course,o.i)}</section>`).join('');
 }
 function drawOutlook(table,today){
+  $('grid').style.setProperty('--n',COURSES.length); $('grid').className=COURSES.length>3?'many':'';
   const top=COURSES.map((_,i)=>Math.max(-1,...table.map(x=>x.cells[i].round?.score??-1)));
-  $('grid').innerHTML=`<div class="row heads"><span></span>${COURSES.map((c,i)=>{const w=table.find(x=>x.cells[i].round&&x.cells[i].round.score===top[i]);return `<div><strong>${esc(c.name)}</strong>${Number.isFinite(me.drive[i])?`<span>${duration(me.drive[i])} drive</span>`:''}${w?`<span>Best: ${esc(dayName(w.day,today))}</span>`:''}</div>`}).join('')}</div>`+
+  $('grid').innerHTML=`<div class="row heads"><span></span>${COURSES.map((c,i)=>{const w=table.find(x=>x.cells[i].round&&x.cells[i].round.score===top[i]);return `<div><strong>${esc(c.name)}</strong>${Number.isFinite(me.drive[i])?`<span>${duration(me.drive[i])} drive</span>`:me.finding?'<span>Finding drive time</span>':''}${w?`<span>Best: ${esc(dayName(w.day,today))}</span>`:''}</div>`}).join('')}</div>`+
   table.map(x=>`<div class="row"><button type="button" data-d="${esc(x.day)}" aria-pressed="${x.day===day}">${esc(dayName(x.day,today))}</button>${x.cells.map(({round:q,why})=>q?`<div class="cell${q===x.best&&q.score>=35?' best':''}"><p><b>${q.score}</b> ${verdict(q.score)}</p><span>${hh(q.s-q.base)} tee off</span><span><i>${speed(q.avg)} ${unit()},</i> <i>gusts ${speed(q.gust)}</i></span><span><i>${Math.round(q.temp)}°C,</i> <i>${q.rain<.1?'dry':q.rain.toFixed(1)+' mm rain'}</i></span>${q.frost.pts?`<span class="bad">${esc(q.frost.text)}</span>`:''}${q.sure?`<span>${q.sure.level[0].toUpperCase()+q.sure.level.slice(1)} confidence</span>`:''}</div>`:`<div class="cell"><span>${esc(why)}</span></div>`).join('')}</div>`).join('');
 }
 for(const id of['days','grid']) $(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b){day=b.dataset.d;draw();$(id).querySelector('[aria-pressed=true]')?.focus({preventScroll:true});if(id==='grid')scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}});
@@ -532,11 +610,26 @@ async function kept(name,url,ok){
     const fresh={at:Date.now(),url,data}; store.set('golf-kept-'+name,fresh); return fresh;
   }catch(e){ if(c&&c.url===url) return {...c,old:true}; throw e; }
 }
-const perCourse=d=>Array.isArray(d)&&d.length===COURSES.length;
+// Weather is kept for each course separately, so adding a course only fetches that one.
+async function keptWeather(name,url){
+  const id=c=>`golf-kept-${name}-${c.lat},${c.lon}`, held=COURSES.map(c=>store.get(id(c))), good=(c,i)=>held[i]?.url===url([c]);
+  const fresh=(c,i)=>good(c,i)&&Date.now()-held[i].at>=0&&Date.now()-held[i].at<KEEP, want=COURSES.filter((c,i)=>!fresh(c,i));
+  let failed=null;
+  if(want.length) try{
+    const res=await fetch(url(want)), j=await res.json();
+    if(!res.ok||j.error) throw new Error(j.reason||'HTTP '+res.status);
+    const list=Array.isArray(j)?j:[j]; if(list.length!==want.length) throw new Error('unexpected reply');
+    want.forEach((c,k)=>{const i=COURSES.indexOf(c); held[i]={at:Date.now(),url:url([c]),data:list[k]}; store.set(id(c),held[i])});
+  }catch(e){failed=e}
+  const use=COURSES.map((c,i)=>good(c,i)?held[i]:null), have=use.filter(Boolean);
+  if(!have.length) throw failed||new Error('no forecast');
+  return {data:use.map(x=>x?.data), at:Math.min(...have.map(x=>x.at)), failed};
+}
 async function load(){
   try{
-    const c=await kept('main',API,perCourse);
-    $('note').textContent=c.old?'Could not get a new forecast, so this is the last one saved.':''; use(c.data,c.at);
+    const c=await keptWeather('main',API);
+    $('note').textContent=!c.failed?'':c.data.every(Boolean)?'Could not get a new forecast, so this is the last one saved.':/limit exceeded/i.test(c.failed.message)?'The weather service has reached its limit for your network, so some courses have no forecast yet.':'Could not get a forecast for every course. Reload to try again.';
+    use(c.data,c.at);
   }catch(e){
     if(all) $('note').textContent='Could not get a new forecast, so this is the last one saved.';
     else{$('head').textContent='No forecast yet';$('why').textContent=/limit exceeded/i.test(e.message)?'The free weather service has had too many requests from your network. Try again later, or switch between wifi and mobile data and reload.':'The weather service could not be reached. Check your connection and reload the page.'}
@@ -545,17 +638,19 @@ async function load(){
 // Extras: the page works without them.
 async function extras(){
   const get=(...a)=>kept(...a).then(c=>c.data).catch(()=>null);
-  const [st,sp,met,feeds]=await Promise.all([get('status',STATUS_URL,d=>d.courses),get('spread',SPREAD_API,perCourse),get('met',MET_API,perCourse),get('feeds',FEEDS_URL,d=>d.sources)]);
+  const weather=(...a)=>keptWeather(...a).then(c=>c.data).catch(()=>null);
+  const [st,sp,met,feeds]=await Promise.all([get('status',STATUS_URL,d=>d.courses),weather('spread',SPREAD_API),weather('met',MET_API),get('feeds',FEEDS_URL,d=>d.sources)]);
   if(st) me.status=COURSES.map(c=>st.courses[c.name]);
   if(sp) me.spread=sp;
-  if(met) others.met={label:'Met Office*',courses:met.map(fromOpenMeteo)};
+  if(met) others.met={label:'Met Office*',courses:met.map(d=>d&&fromOpenMeteo(d))};
   const direct=n=>feeds?.sources[n]&&Date.now()-Date.parse(feeds.sources[n].fetched)<864e5?COURSES.map(c=>feeds.sources[n].courses[c.name]):null;
   if(direct('metoffice')) others.met={label:'Met Office',courses:direct('metoffice')};
   if(direct('openweather')) others.openweather={label:'OpenWeather',courses:direct('openweather')};
   $('credit').innerHTML=(direct('metoffice')?'Powered by Met Office data. ':met?'*Met Office forecast through Open-Meteo, which arrives about four hours late (<a href="https://open-meteo.com/en/docs/ukmo-api">CC BY-SA 4.0</a>). ':'')+(direct('openweather')?'Weather data provided by <a href="https://openweathermap.org/">OpenWeather</a>.':'');
   draw();
 }
-try{localStorage.removeItem('golf-forecast')}catch{}
+// Drop saved forecasts for courses that are no longer shown.
+try{const now=COURSES.map(c=>`${c.lat},${c.lon}`);for(const k of Object.keys(localStorage)) if(k==='golf-forecast'||k.startsWith('golf-kept-')&&!/-(status|feeds)$/.test(k)&&!now.some(x=>k.endsWith('-'+x))) localStorage.removeItem(k)}catch{}
 let last=Date.now();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-last>KEEP){last=Date.now();load();extras()}});
 load(); extras();

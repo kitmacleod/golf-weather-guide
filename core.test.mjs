@@ -1,7 +1,7 @@
 // Run with: node --test
 import {test} from 'node:test'; import assert from 'node:assert/strict'; import {readFileSync} from 'node:fs';
 const src=readFileSync(new URL('./index.html',import.meta.url),'utf8').match(/<script id="core">([\s\S]*?)<\/script>/)[1];
-const {COURSES,scoreRound,rank,startHours,frost,reason,outlook,clock,lastTee,dayOptions,readStatus,fee,confidence,compare,fromOpenMeteo}=new Function(src+';return {COURSES,scoreRound,rank,startHours,frost,reason,outlook,clock,lastTee,dayOptions,readStatus,fee,confidence,compare,fromOpenMeteo}')();
+const {COURSES,scoreRound,rank,startHours,frost,reason,outlook,clock,lastTee,dayOptions,readStatus,fee,confidence,compare,fromOpenMeteo,pickCourses,BUILT_IN,API}=new Function(src+';return {COURSES,scoreRound,rank,startHours,frost,reason,outlook,clock,lastTee,dayOptions,readStatus,fee,confidence,compare,fromOpenMeteo,pickCourses,BUILT_IN,API}')();
 export function make(over={}){
   const time=[],days=['2026-12-23','2026-12-24','2026-12-25'];
   for(const d of days)for(let h=0;h<24;h++)time.push(d+'T'+String(h).padStart(2,'0')+':00');
@@ -52,3 +52,8 @@ test('confidence falls as the forecasts disagree',()=>{const d=make({wind_speed_
  const a=confidence(q,sp(1),4,20),b=confidence(q,sp(14),4,20);assert.equal(a.level,'high');assert.equal(b.level,'low');assert.ok(b.score[0]<a.score[0]&&a.score[0]<=q.score&&a.score[1]>=q.score);assert.equal(confidence(q,null,4,20),null)});
 test('comparison matches the app on the same weather and changes only what the other service says',()=>{const d=make({soil_temperature_0cm:i=>i>=48&&i<S-2?-1:5,wind_speed_10m:14}),q={...scoreRound(links,d,S,2.5,20),time:d.hourly.time[S]},f=fromOpenMeteo(d);
  assert.equal(compare(q,f,2.5,20).score,q.score);assert.ok(compare(q,{...f,wind:f.wind.map(()=>32)},2.5,20).score<=54);assert.equal(compare(q,{...f,time:[]},2.5,20),null);assert.equal(compare(q,null,2.5,20),null)});
+test('people can add up to three courses and hide built-in ones, and bad saved data is ignored',()=>{const o=(name,links)=>({name,place:'Angus',lat:56.5,lon:-2.7,links});
+ assert.deepEqual(pickCourses({}).map(c=>c.name),BUILT_IN.map(c=>c.name));
+ const c=pickCourses({hidden:['Cruden Bay'],own:[o('A',true),o('B',false),o('C'),o('D')]});assert.deepEqual(c.map(x=>x.name),['Peterculter','Moray, Lossiemouth','A','B','C']);assert.equal(c[2].drain,.5);assert.equal(c[3].drain,1);
+ assert.equal(pickCourses({hidden:BUILT_IN.map(c=>c.name)}).length,3);assert.equal(pickCourses({own:'x',hidden:3}).length,3);assert.equal(pickCourses({own:[null,{name:'Z'}]}).length,3);assert.match(API(c.slice(2,3)),/latitude=56.5&longitude=-2.7&/)});
+test('a course without a forecast is left out, not scored',()=>{const o=dayOptions([make(),undefined,make()],'2026-12-25','any',4,20,NOW,{});assert.equal(o[1].why,'No forecast yet');assert.ok(o[0].round&&o[2].round)});
