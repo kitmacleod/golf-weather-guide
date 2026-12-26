@@ -1,0 +1,32 @@
+name: Forecast comparison
+# Needs the repository secrets MET_OFFICE_KEY and OPENWEATHER_KEY. Without them it does nothing.
+on:
+  schedule:
+    - cron: '41 */2 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [scripts/forecasts.mjs, .github/workflows/forecasts.yml]
+permissions:
+  contents: write
+concurrency: course-status
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch --depth 1 origin status && git worktree add --detach out FETCH_HEAD
+      - id: fetch
+        continue-on-error: true
+        env:
+          MET_OFFICE_KEY: ${{ secrets.MET_OFFICE_KEY }}
+          OPENWEATHER_KEY: ${{ secrets.OPENWEATHER_KEY }}
+        run: node scripts/forecasts.mjs out/forecasts.json
+      - run: |
+          cd out && git add -A && { git diff --cached --quiet || { git commit -qm "Forecasts" && git push origin HEAD:status; }; }
+      - if: steps.fetch.outcome == 'failure'
+        run: exit 1

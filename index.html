@@ -124,6 +124,7 @@ summary{cursor:pointer;font-weight:600;min-height:44px;align-content:center}
 #member{display:flex;flex-wrap:wrap;gap:4px 18px}#member label{display:flex;align-items:center;gap:8px;min-height:44px}#member input{width:20px;height:20px;accent-color:var(--ink)}
 .go{display:flex;flex-wrap:wrap;gap:8px;margin-top:3px}#postcode{font:16px Overpass,"Segoe UI",sans-serif;width:130px;min-height:44px;padding:6px 12px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;text-transform:uppercase}
 #trip{font-weight:600;margin:8px 0}#trip:empty{display:none}.small{font-size:14px;margin:6px 0 0}
+.cmp{width:100%;border-collapse:collapse;font-size:15px;margin-top:4px}.cmp th{text-align:left;font-weight:400;color:var(--soft)}.cmp td,.cmp th{padding:6px 0;border-bottom:1px solid var(--line);vertical-align:top}.cmp td,.cmp thead th:not(:first-child){text-align:right;padding-left:8px}
 .info{margin:12px 0 0;padding:0;list-style:none;font-size:15px}.info li{padding:3px 0}
 #note{font-weight:600;padding:8px 0;margin:0}
 #note:empty{display:none}
@@ -154,7 +155,7 @@ summary{cursor:pointer;font-weight:600;min-height:44px;align-content:center}
     </details>
     <p id="note" role="status"></p>
   </div>
-  <svg id="map" viewBox="0 0 600 430" role="img" aria-label="Map of north-east Scotland with each course, its score and the wind"></svg>
+  <svg id="map" viewBox="0 0 600 430" role="img" aria-label="Map of north-east Scotland with each course and its score"></svg>
 </div></header>
 <main>
 <section class="wrap plan"><h2>Plan the next five days</h2>
@@ -175,6 +176,7 @@ summary{cursor:pointer;font-weight:600;min-height:44px;align-content:center}
       <li>Visitor tee times are only applied where a club publishes them: at Cruden Bay, Saturdays from 14:00 and Sundays from 12:30. Tick the clubs where you're a member to lift them and hide the green fee.</li>
       <li>Course status is read from the Peterculter and Cruden Bay websites four times a day. For today and tomorrow, winter greens cost 10 points and mats 3. A closed course is left out today. I found no status page for Moray.</li>
       <li>Confidence compares 51 versions of the forecast. The likely score is the range that most of them fall in.</li>
+      <li>The comparison scores the same round on each service's wind, gusts, temperature and rain. Frost and wet ground always come from Open-Meteo.</li>
       <li>Drive times assume clear roads. For today, tee times you couldn't reach are left out.</li>
       <li>Snow on the ground, thunder, thick fog and a tee time outside the daylight all cost heavily.</li>
       <li>75 or more is good, 55 is playable, 35 is tough, and below that is one to miss.</li>
@@ -187,7 +189,8 @@ summary{cursor:pointer;font-weight:600;min-height:44px;align-content:center}
     <section><h2>The clubs</h2>
       <ul><li><a href="https://www.petercultergolfclub.co.uk/">Peterculter Golf Club</a></li><li><a href="https://crudenbaygolfclub.co.uk/">Cruden Bay Golf Club</a></li><li><a href="https://www.moraygolf.co.uk/">Moray Golf Club</a></li></ul></section>
     <section><h2>Sources</h2>
-      <p>Weather from <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). <span id="stamp"></span></p>
+      <p>Weather from <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). <span id="stamp"></span> It is kept for two hours before a new one is fetched.</p>
+      <p id="credit"></p>
       <p>Drive times from <a href="https://routing.openstreetmap.de/about.html">OSRM</a>, using data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (<a href="https://www.openstreetmap.org/fixthemap">fix the map</a>).</p></section>
   </div>
 </div></footer>
@@ -207,10 +210,13 @@ const COURSES = [
    phone:'01343 812018', feesPage:'https://www.moraygolf.co.uk/green-fees', visitors:{},
    fees:[{from:'2026-11-01',to:'2026-12-31',week:80,about:true},{from:'2027-01-01',to:'2027-03-31',week:150,other:'New Course £70'},{from:'2027-04-01',to:'2027-10-31',week:240,other:'New Course £120'},{from:'2027-11-01',to:'2027-12-31',week:150,other:'New Course £70'}]},
 ];
-const VARS = ['temperature_2m','apparent_temperature','precipitation','snow_depth','wind_speed_10m','wind_gusts_10m','wind_direction_10m','cloud_cover','visibility','weather_code','soil_temperature_0cm','is_day'];
+const VARS = ['temperature_2m','apparent_temperature','precipitation','snow_depth','wind_speed_10m','wind_gusts_10m','cloud_cover','visibility','weather_code','soil_temperature_0cm','is_day'];
 const API = 'https://api.open-meteo.com/v1/forecast?latitude='+COURSES.map(c=>c.lat)+'&longitude='+COURSES.map(c=>c.lon)+'&hourly='+VARS+'&daily=sunrise,sunset&past_days=2&forecast_days=6&wind_speed_unit=mph&timezone=Europe%2FLondon';
 // 51 versions of the same forecast, to see how far they agree.
 const SPREAD_API = 'https://ensemble-api.open-meteo.com/v1/ensemble?latitude='+COURSES.map(c=>c.lat)+'&longitude='+COURSES.map(c=>c.lon)+'&hourly=wind_speed_10m,precipitation&models=ecmwf_ifs025_ensemble&past_days=2&forecast_days=6&wind_speed_unit=mph&timezone=Europe%2FLondon';
+// Met Office forecast through Open-Meteo, used until the direct feed below has one.
+const MET_API = 'https://api.open-meteo.com/v1/forecast?latitude='+COURSES.map(c=>c.lat)+'&longitude='+COURSES.map(c=>c.lon)+'&hourly=temperature_2m,precipitation,wind_speed_10m,wind_gusts_10m&models=ukmo_seamless&forecast_days=6&wind_speed_unit=mph&timezone=Europe%2FLondon';
+const FEEDS_URL = 'https://raw.githubusercontent.com/kitmacleod/golf-weather-guide/status/forecasts.json';
 const STATUS_URL = 'https://raw.githubusercontent.com/kitmacleod/golf-weather-guide/status/status.json';
 
 // Straight-line interpolation through [value, points] pairs.
@@ -243,10 +249,6 @@ function ground(h,i){
   const clear=!h.is_day[i] && h.cloud_cover[i]<50 && h.wind_speed_10m[i]<8;
   return h.temperature_2m[i]-(clear?3:0);
 }
-function meanDirection(dirs,speeds){
-  let x=0,y=0; dirs.forEach((d,i)=>{const r=d*Math.PI/180;x+=Math.sin(r)*speeds[i];y+=Math.cos(r)*speeds[i]});
-  return (Math.atan2(x,y)*180/Math.PI+360)%360;
-}
 function frost(h,s,len){
   const g=[]; for(let i=Math.max(0,s-40);i<=s+len;i++) g.push(ground(h,i));
   const at=g.length-1-len, before=g.slice(0,at+1), night=before.slice(-16);
@@ -273,7 +275,7 @@ function scoreRound(course,data,s,len,max){
   const f=[
     {id:'wind',label:'Average wind',text:'',value:avg,pts:curve(avg,WIND[max])},
     {id:'gust',label:'Gusts',text:'',value:maxG,pts:curve(maxG-max,GUST)},
-    {id:'temp',label:'Temperature',text:Math.round(t)+'°C'+(feel.length?', feels '+Math.round(Math.min(...feel))+'°C':''),value:t,pts:curve(t,[[-5,35],[0,22],[4,12],[8,4],[12,0]])},
+    {id:'temp',label:'Temperature',text:Math.round(t)+'°C'+(feel.length?', feels '+Math.round(Math.min(...feel))+'°C':''),value:t,pts:curve(t,TEMP)},
     {id:'rain',label:'Rain in the round',text:mm<.1?'Dry':mm.toFixed(1)+' mm',value:mm,pts:curve(mm,RAIN)},
     {id:'wet',label:'Rain beforehand',text:r24+r48<.1?'Dry':r24.toFixed(1)+' mm, '+(r24+r48).toFixed(1)+' in 2 days',value:r24,pts:curve((r24+r48/2)*course.drain,[[2,0],[5,6],[10,15],[20,32],[30,50]])},
     {id:'frost',label:'Frost',text:fr.text,value:fr.pts,pts:fr.pts},
@@ -286,7 +288,7 @@ function scoreRound(course,data,s,len,max){
   if (late||early>.35) f.push({id:'dark',label:'Daylight',text:dark?'Finishes after sunset':late?'Finishes too close to sunset':'Starts before sunrise',value:1,pts:40});
   let score=Math.max(0,Math.round(100-sum(f.map(x=>x.pts))));
   if (avg>=VERY_TRICKY) score=Math.min(score,54);
-  return {course,s,score,factors:f,avg,gust:maxG,temp:t,rain:mm,frost:fr,late,dir:meanDirection(h.wind_direction_10m.slice(s,s+n+1),h.wind_speed_10m.slice(s,s+n+1))};
+  return {course,s,score,factors:f,avg,gust:maxG,temp:t,rain:mm,frost:fr,late};
 }
 const verdict=n=>n>=75?'Good':n>=55?'Playable':n>=35?'Tough':'One to miss';
 // Hours a round can start in daylight on a day, leaving out hours already gone. now = 'YYYY-MM-DDTHH:MM' in UK time.
@@ -306,6 +308,7 @@ function readStatus(text){
   return {closed:/\b(course|courses)\b[^.]{0,30}\bclosed\b/i.test(text), greens:/(winter|temporary|temp) greens?|frost courses?/i.test(text), mats:/\bmats?\b/i.test(text)};
 }
 const plusMinutes=(now,min)=>new Date(Date.parse(now+':00Z')+min*6e4).toISOString().slice(0,16);
+const TEMP=[[-5,35],[0,22],[4,12],[8,4],[12,0]];
 const RAIN=[[0,0],[.5,6],[2,18],[5,35],[10,55]];
 const quantile=(a,q)=>{const b=[...a].sort((x,y)=>x-y),k=(b.length-1)*q,i=Math.floor(k);return b[i]+(b[Math.min(i+1,b.length-1)]-b[i])*(k-i)};
 // How far the 51 versions of the forecast agree on this round: a likely range for score, wind and rain.
@@ -325,6 +328,19 @@ function confidence(round,spread,len,max){
   const score=[clip(round.score-c[1]),clip(round.score-c[0])], width=c[1]-c[0];
   return {score,wind:range(winds,round.avg).map(x=>Math.max(0,x)),rain:[quantile(rains,.1),quantile(rains,.9)],level:width<=12?'high':width<=28?'medium':'low'};
 }
+// The same round scored on another service's wind, gusts, temperature and rain. Ground, frost and status stay as they are.
+// f = {time, temp, wind, gust, rain}, hourly in UK time and mph.
+function compare(round,f,len,max){
+  const s=f?.time?.indexOf(round.time)??-1, n=Math.ceil(len); if(s<0) return null;
+  const at=k=>nums(f[k].slice(s,s+n+1)), past=k=>nums(f[k].slice(s+1,s+n+1)), w=at('wind'), t=at('temp'), g=past('gust'), p=past('rain');
+  if(w.length<n+1||t.length<n+1||g.length<n||p.length<n) return null;
+  const avg=sum(w)/w.length, gust=Math.max(...g), temp=sum(t)/t.length, rain=sum(p);
+  const rest=sum(round.factors.filter(x=>!['wind','gust','temp','rain'].includes(x.id)).map(x=>x.pts));
+  let score=Math.max(0,Math.round(100-rest-curve(avg,WIND[max])-curve(gust-max,GUST)-curve(temp,TEMP)-curve(rain,RAIN)));
+  if(avg>=VERY_TRICKY) score=Math.min(score,54);
+  return {avg,gust,temp,rain,score};
+}
+const fromOpenMeteo=d=>({time:d.hourly.time,temp:d.hourly.temperature_2m,wind:d.hourly.wind_speed_10m,gust:d.hourly.wind_gusts_10m,rain:d.hourly.precipitation});
 // Every course for one day, in COURSES order: {course, round} or {course, why} when no round is possible.
 // tee = 'any' or an hour. me = {member:[], drive:[minutes], status:[], spread:[]}, each in COURSES order.
 function dayOptions(all,day,tee,len,max,now,me={}){
@@ -395,12 +411,10 @@ function drawMap(r,shut=[]){
   const land=COAST.map(([a,b])=>X(a).toFixed(0)+','+Y(b).toFixed(0)).join(' ');
   $('map').innerHTML=`<polygon points="${land}" fill="var(--land)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/>`+
    [['Aberdeen',-2.1,57.15,-76,-4],['Inverness',-3.98,57.45,0,12],['Peterhead',-1.79,57.51,-74,2]].map(([n,a,b,dx,dy])=>`<text x="${X(a)+dx}" y="${Y(b)+dy}" style="font-size:15px;font-weight:400;opacity:.75">${n}</text>`).join('')+
-   r.map((q,i)=>{const x=X(q.course.lon),y=Y(q.course.lat),n=36+Math.min(q.avg,40)*0.9,[lx,ly]=q.course.label;
-    return `<g transform="translate(${x} ${y})"><g transform="rotate(${q.dir+180})" stroke="var(--rain)" stroke-width="4" fill="none" stroke-linecap="round"><path d="M0 ${n/2+14}V${-n/2-14}m-8 10l8-10l8 10"/></g>
-    <circle r="19" fill="${i?'var(--bg)':'var(--gorse)'}" stroke="var(--ink)" stroke-width="2"/><text y="6" text-anchor="middle" style="font-size:17px;font-weight:800;${i?'':'fill:#12303b'}">${q.score}</text>
+   r.map((q,i)=>{const x=X(q.course.lon),y=Y(q.course.lat),[lx,ly]=q.course.label;
+    return `<g transform="translate(${x} ${y})"><circle r="19" fill="${i?'var(--bg)':'var(--gorse)'}" stroke="var(--ink)" stroke-width="2"/><text y="6" text-anchor="middle" style="font-size:17px;font-weight:800;${i?'':'fill:#12303b'}">${q.score}</text>
     <text x="${lx+(lx>0?20:0)}" y="${ly}" style="font-size:18px">${esc(q.course.name)}</text></g>`}).join('')+
-   shut.map(o=>{const [lx,ly]=o.course.label;return `<g transform="translate(${X(o.course.lon)} ${Y(o.course.lat)})"><circle r="9" fill="var(--soft)" stroke="var(--ink)" stroke-width="2"/><text x="${lx}" y="${ly}" style="font-size:18px">${esc(o.course.name)}</text></g>`}).join('')+
-   `<text x="592" y="22" text-anchor="end" style="font-size:14px;font-weight:400">Arrows show where the wind blows</text>`;
+   shut.map(o=>{const [lx,ly]=o.course.label;return `<g transform="translate(${X(o.course.lon)} ${Y(o.course.lat)})"><circle r="9" fill="var(--soft)" stroke="var(--ink)" stroke-width="2"/><text x="${lx}" y="${ly}" style="font-size:18px">${esc(o.course.name)}</text></g>`}).join('');
 }
 function chart(q,len){
   const h=q.data.hourly, from=Math.max(0,q.base-24), n=48, W=360,H=150,b=118, x=i=>i/n*W, gy=v=>b-Math.min(v,60)/60*96;
@@ -411,6 +425,7 @@ function chart(q,len){
   return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Rain, gusts and frost for the day before and the day of play"><rect x="${x(off)}" y="14" width="${x(len)}" height="${b-14}" fill="var(--gorse)" opacity=".55"/>${bars}<polyline points="${line}" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M0 ${b}H${W}M${W/2} 14V${b+8}" stroke="var(--soft)" fill="none"/>${ice}<text x="0" y="${H-5}">Day before</text><text x="${W/2+4}" y="${H-5}">Day of play</text></svg>`;
 }
 const me={member:COURSES.map(c=>!!saved.member?.[c.name]),drive:COURSES.map(c=>saved.trip?.minutes?.[c.name]),status:[],spread:[]};
+const others={}; // name: {label, courses: forecasts in COURSES order}
 const keep=()=>store.set('golf-settings',{...saved,tee:$('tee').value,len:$('len').value,max:$('max').value,unit:$('unit').value,member:Object.fromEntries(COURSES.map((c,i)=>[c.name,me.member[i]])),trip:saved.trip});
 $('member').innerHTML=COURSES.map((c,i)=>`<label><input type="checkbox" id="member${i}"${me.member[i]?' checked':''}>${esc(c.name)}</label>`).join('');
 COURSES.forEach((c,i)=>$('member'+i).addEventListener('change',e=>{me.member[i]=e.target.checked;keep();draw()}));
@@ -443,6 +458,12 @@ $('here').addEventListener('click',()=>{ if(!navigator.geolocation){$('trip').te
 $('forget').addEventListener('click',()=>{delete saved.trip;me.drive=[];$('postcode').value='';$('trip').textContent='Starting point removed.';keep();draw()});
 
 const link=(url,text)=>`<a href="${esc(url)}">${text}</a>`;
+function comparison(q,len,max){
+  const row=(name,c)=>`<tr><th scope="row">${esc(name)}</th><td>${speed(c.avg)}</td><td>${speed(c.gust)}</td><td>${Math.round(c.temp)}°</td><td>${c.rain<.1?'dry':c.rain.toFixed(1)}</td><td><b>${c.score}</b></td></tr>`;
+  const rows=Object.values(others).map(o=>{const c=compare(q,o.courses[q.i],len,max);return c&&row(o.label,c)}).filter(Boolean);
+  if(!rows.length) return '';
+  return `<h3>How the forecasts compare</h3><table class="cmp"><thead><tr><th scope="col">Source</th><th scope="col">Wind</th><th scope="col">Gusts</th><th scope="col">Temp</th><th scope="col">Rain</th><th scope="col">Score</th></tr></thead><tbody>${row('Open-Meteo',q)}${rows.join('')}</tbody></table><p class="key">Wind and gusts in ${unit()}, rain in mm during the round. The app's advice uses Open-Meteo.</p>`;
+}
 function info(course,i,q){
   const st=me.status[i], out=[], f=fee(course,day);
   if(q&&Number.isFinite(q.drive)) out.push(`${duration(q.drive)} drive. Leave by ${clock(Math.max(0,(q.s-q.base)-.5-q.drive/60))} to arrive half an hour early.`);
@@ -484,6 +505,7 @@ function draw(){
    <p class="key">Tee off by ${cut(q)} to finish half an hour before sunset at ${set(q)}.</p>
    ${q.sure?`<p class="key">${q.sure.level[0].toUpperCase()+q.sure.level.slice(1)} confidence: likely score ${q.sure.score[0]} to ${q.sure.score[1]}, average wind ${speed(q.sure.wind[0])} to ${speed(q.sure.wind[1])} ${unit()}.</p>`:''}
    <dl>${q.factors.map(f=>`<div class="${f.pts>=15?'hit':''}"><dt>${esc(f.label)}</dt><dd>${esc(factorText(f))}</dd><dd>${Math.round(f.pts)?'−'+Math.round(f.pts):'0'}</dd></div>`).join('')}</dl>
+   ${comparison(q,len,max)}
    ${info(q.course,q.i,q)}
    <h3>The day before and the day</h3>${chart(q,len)}<p class="key">Blue bars are rain, the line is gusts, red marks frozen ground and yellow is your round.</p></section>`).join('')+
   shut.map(o=>`<section class="c"><h2>${esc(o.course.name)}</h2><p class="kind">${esc(o.course.kind)}</p><p class="v"><span class="bad">${esc(o.why)}</span></p>${info(o.course,o.i)}</section>`).join('');
@@ -495,29 +517,44 @@ function drawOutlook(table,today){
 }
 for(const id of['days','grid']) $(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b){day=b.dataset.d;draw();$(id).querySelector('[aria-pressed=true]')?.focus({preventScroll:true});if(id==='grid')scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}});
 function use(data,at){all=data;$('stamp').textContent='Forecast fetched '+new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',weekday:'short',hour:'2-digit',minute:'2-digit'}).format(new Date(at))+'.';draw()}
+// Forecasts are kept for two hours, so opening or refreshing the page does not fetch them again.
+const KEEP=2*36e5;
+async function kept(name,url,ok){
+  const c=store.get('golf-kept-'+name), age=Date.now()-c?.at;
+  if(c&&c.url===url&&age>=0&&age<KEEP) return c;
+  try{
+    const res=await fetch(url), data=await res.json();
+    if(!res.ok||data.error) throw new Error(data.reason||'HTTP '+res.status);
+    if(!ok(data)) throw new Error('unexpected reply');
+    const fresh={at:Date.now(),url,data}; store.set('golf-kept-'+name,fresh); return fresh;
+  }catch(e){ if(c&&c.url===url) return {...c,old:true}; throw e; }
+}
+const perCourse=d=>Array.isArray(d)&&d.length===COURSES.length;
 async function load(){
   try{
-    const res=await fetch(API), j=await res.json();
-    if(!res.ok||j.error) throw new Error(j.reason||'HTTP '+res.status);
-    if(!Array.isArray(j)||j.length!==COURSES.length) throw new Error('unexpected reply');
-    $('note').textContent=''; store.set('golf-forecast',{at:Date.now(),api:API,data:j}); use(j,Date.now());
+    const c=await kept('main',API,perCourse);
+    $('note').textContent=c.old?'Could not get a new forecast, so this is the last one saved.':''; use(c.data,c.at);
   }catch(e){
-    const c=store.get('golf-forecast');
-    if(!all&&c&&c.api===API) use(c.data,c.at);
     if(all) $('note').textContent='Could not get a new forecast, so this is the last one saved.';
     else{$('head').textContent='No forecast yet';$('why').textContent=/limit exceeded/i.test(e.message)?'The free weather service has had too many requests from your network. Try again later, or switch between wifi and mobile data and reload.':'The weather service could not be reached. Check your connection and reload the page.'}
   }
 }
 // Extras: the page works without them.
 async function extras(){
-  const get=async u=>{const x=await fetch(u);if(!x.ok) throw new Error(x.status);return x.json()};
-  const [st,sp]=await Promise.allSettled([get(STATUS_URL),get(SPREAD_API)]);
-  if(st.status==='fulfilled'&&st.value.courses) me.status=COURSES.map(c=>st.value.courses[c.name]);
-  if(sp.status==='fulfilled'&&Array.isArray(sp.value)&&sp.value.length===COURSES.length) me.spread=sp.value;
+  const get=(...a)=>kept(...a).then(c=>c.data).catch(()=>null);
+  const [st,sp,met,feeds]=await Promise.all([get('status',STATUS_URL,d=>d.courses),get('spread',SPREAD_API,perCourse),get('met',MET_API,perCourse),get('feeds',FEEDS_URL,d=>d.sources)]);
+  if(st) me.status=COURSES.map(c=>st.courses[c.name]);
+  if(sp) me.spread=sp;
+  if(met) others.met={label:'Met Office*',courses:met.map(fromOpenMeteo)};
+  const direct=n=>feeds?.sources[n]&&Date.now()-Date.parse(feeds.sources[n].fetched)<864e5?COURSES.map(c=>feeds.sources[n].courses[c.name]):null;
+  if(direct('metoffice')) others.met={label:'Met Office',courses:direct('metoffice')};
+  if(direct('openweather')) others.openweather={label:'OpenWeather',courses:direct('openweather')};
+  $('credit').innerHTML=(direct('metoffice')?'Powered by Met Office data. ':met?'*Met Office forecast through Open-Meteo, which arrives about four hours late (<a href="https://open-meteo.com/en/docs/ukmo-api">CC BY-SA 4.0</a>). ':'')+(direct('openweather')?'Weather data provided by <a href="https://openweathermap.org/">OpenWeather</a>.':'');
   draw();
 }
+try{localStorage.removeItem('golf-forecast')}catch{}
 let last=Date.now();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-last>18e5){last=Date.now();load();extras()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-last>KEEP){last=Date.now();load();extras()}});
 load(); extras();
 }
 </script>
