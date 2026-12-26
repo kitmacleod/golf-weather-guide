@@ -91,6 +91,7 @@ h1{font-size:clamp(32px,5vw,50px);line-height:1.05;font-weight:800;margin:14px 0
 .why{font-size:18px;margin:0 0 18px;max-width:46ch}
 .set{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:22px}
 .set label{display:grid;gap:3px;font-size:14px}
+figure{margin:0 0 14px}figcaption{font-size:15px;margin-top:6px}
 #map{width:100%;height:auto;display:block}
 #map text{fill:var(--ink);font-weight:600}
 .plan{padding-top:28px}.plan h2{font-size:28px;line-height:1.15;margin:0 0 6px}.plan>p{margin:0 0 12px;max-width:70ch}
@@ -155,7 +156,9 @@ summary{cursor:pointer;font-weight:600;min-height:44px;align-content:center}
     </details>
     <p id="note" role="status"></p>
   </div>
-  <svg id="map" viewBox="0 0 600 430" role="img" aria-label="Map of north-east Scotland with each course and its score"></svg>
+  <figure>
+    <svg id="map" viewBox="0 0 600 430" role="img" aria-label="Map of north-east Scotland with each course and its score"></svg>
+    <figcaption>The number at each course is its score out of 100. Higher is better.</figcaption></figure>
 </div></header>
 <main>
 <section class="wrap plan"><h2>Plan the next five days</h2>
