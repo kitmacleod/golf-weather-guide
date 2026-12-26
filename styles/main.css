@@ -306,33 +306,84 @@ a {
   padding-top: 22px;
   padding-bottom: 30px;
 }
-.foot p,
-.foot li {
-  max-width: 70ch;
-}
-.cols {
-  display: grid;
-  grid-template-columns: 1.4fr 0.8fr 1.2fr;
-  gap: 8px 40px;
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid var(--soft);
-}
-.cols h2 {
-  font-size: 18px;
-  margin: 8px 0 4px;
-}
-.cols p {
+.foot p {
+  max-width: 90ch;
   margin: 0 0 8px;
 }
-.cols ul {
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
   list-style: none;
-  margin: 0;
+  margin: 0 0 8px;
   padding: 0;
 }
-.cols li {
-  padding: 3px 0;
+.links a {
+  display: inline-block;
+  padding: 10px 0;
+  font-weight: 600;
 }
+.credits {
+  font-size: 14px;
+}
+.credits img {
+  vertical-align: middle;
+}
+
+/* Methodology page */
+.doc {
+  padding-top: 8px;
+  padding-bottom: 24px;
+}
+.top .doc {
+  display: block;
+}
+.doc > * {
+  max-width: 70ch;
+}
+.doc h2 {
+  font-size: 26px;
+  line-height: 1.2;
+  margin: 32px 0 8px;
+}
+.doc h3 {
+  font-size: 18px;
+  margin: 22px 0 4px;
+}
+.doc p {
+  margin: 0 0 12px;
+}
+.doc li {
+  margin-bottom: 6px;
+}
+.points {
+  border-collapse: collapse;
+  margin: 8px 0 16px;
+}
+.points caption {
+  text-align: left;
+  color: var(--soft);
+  font-size: 15px;
+}
+.points th,
+.points td {
+  padding: 7px 24px 7px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.points th {
+  font-weight: 600;
+}
+.points td {
+  font-variant-numeric: tabular-nums;
+}
+.back {
+  display: inline-block;
+  padding: 10px 0;
+  font-weight: 600;
+}
+
 summary {
   cursor: pointer;
   font-weight: 600;
@@ -534,8 +585,7 @@ legend,
 }
 @media (max-width: 860px) {
   .top .wrap,
-  .courses,
-  .cols {
+  .courses {
     grid-template-columns: minmax(0, 1fr);
   }
 }

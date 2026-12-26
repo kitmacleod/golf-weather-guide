@@ -19,6 +19,7 @@ The page is plain HTML, CSS and JavaScript modules. There is no build step: GitH
 | Path               | What it holds                                                                    |
 | ------------------ | -------------------------------------------------------------------------------- |
 | `index.html`       | The page's structure and fixed text                                              |
+| `methodology.html` | How the score works, for golfers                                                 |
 | `styles/main.css`  | All styles                                                                       |
 | `src/main.js`      | Starts the app and loads the weather                                             |
 | `src/courses.js`   | The courses, their visitor times and fees                                        |
@@ -51,7 +52,7 @@ GitHub runs the same checks on every push to `main` and on pull requests. A fail
 Common changes:
 
 - **Fees, visitor times or a course:** edit `BUILT_IN` in `src/courses.js`. They come from the clubs' own pages and need checking each season. Fees marked `about` come from other listings.
-- **How much something costs in points:** edit the tables at the top of `src/scoring.js`.
+- **How much something costs in points:** edit the tables at the top of `src/scoring.js`, then the same tables in `methodology.html`. A test fails if they differ.
 - **A new file in `src/`:** add it to the preload list in `index.html`. A test fails if it is missing.
 
 ## Scheduled jobs

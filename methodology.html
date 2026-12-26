@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Methodology: how the golf weather guide scores a round</title>
+<meta name="description" content="How the golf weather guide scores a round from wind, gusts, temperature, rain, wet ground and frost, how it picks tee times, and where its data comes from.">
+<link rel="canonical" href="https://kitmacleod.github.io/golf-weather-guide/methodology.html">
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#b9dbe3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e2a35" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://kitmacleod.github.io/golf-weather-guide/methodology.html">
+<meta property="og:title" content="Methodology: how the golf weather guide scores a round">
+<meta property="og:description" content="How the golf weather guide scores a round from wind, gusts, temperature, rain, wet ground and frost, how it picks tee times, and where its data comes from.">
+<meta property="og:image" content="https://kitmacleod.github.io/golf-weather-guide/social.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+<header class="top"><div class="wrap doc">
+  <a class="back" href="./">Back to the guide</a>
+  <h1>Methodology</h1>
+  <p class="why">How the guide scores a round, picks a tee time and compares courses, and where its data comes from.</p>
+</div></header>
+<main class="wrap doc">
+<h2>The score</h2>
+<p>Every round starts at 100 and loses points for each thing that would spoil it. The points are a starting judgement. They have not yet been checked against real rounds.</p>
+<table class="points" id="verdicts">
+<caption>What the score means</caption>
+<thead><tr><th scope="col">Score</th><th scope="col">Verdict</th></tr></thead>
+<tbody>
+<tr><th scope="row">75 to 100</th><td>Good</td></tr>
+<tr><th scope="row">55 to 74</th><td>Playable</td></tr>
+<tr><th scope="row">35 to 54</th><td>Tough</td></tr>
+<tr><th scope="row">Below 35</th><td>One to miss</td></tr>
+</tbody></table>
+<p>Values between the rows of the tables below lose points in between, in a straight line. Beyond the last row, the loss stays the same.</p>
+
+<h3>Wind and gusts</h3>
+<p>Average wind is called light below 10 mph (16 km/h), moderate from 10, strong from 20 (32 km/h) and very tricky from 30 (48 km/h). You choose how much wind you are happy with, and that decides how soon it costs points. At an average of 30 mph or more, a course is never rated better than tough.</p>
+<table class="points" id="wind">
+<caption>Points lost for average wind, by the wind you say you are happy with</caption>
+<thead><tr><th scope="col">Average wind</th><th scope="col">Up to 10 mph</th><th scope="col">Up to 20 mph</th><th scope="col">Up to 30 mph</th></tr></thead>
+<tbody>
+<tr><th scope="row">10 mph</th><td>12</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">15 mph</th><td>25</td><td>8</td><td>0</td></tr>
+<tr><th scope="row">20 mph</th><td>38</td><td>15</td><td>5</td></tr>
+<tr><th scope="row">25 mph</th><td>52</td><td>30</td><td>17</td></tr>
+<tr><th scope="row">30 mph</th><td>65</td><td>45</td><td>28</td></tr>
+<tr><th scope="row">40 mph</th><td>90</td><td>75</td><td>65</td></tr>
+</tbody></table>
+<table class="points" id="gust">
+<caption>Points lost for the strongest gust</caption>
+<thead><tr><th scope="col">Above the wind you are happy with</th><th scope="col">Points</th></tr></thead>
+<tbody>
+<tr><th scope="row">0 mph</th><td>0</td></tr>
+<tr><th scope="row">10 mph</th><td>8</td></tr>
+<tr><th scope="row">20 mph</th><td>25</td></tr>
+<tr><th scope="row">30 mph</th><td>50</td></tr>
+<tr><th scope="row">40 mph</th><td>80</td></tr>
+</tbody></table>
+
+<h3>Temperature</h3>
+<p>This is the average air temperature during the round. The "feels like" figure is shown but not scored.</p>
+<table class="points" id="temperature">
+<caption>Points lost for average temperature</caption>
+<thead><tr><th scope="col">Temperature</th><th scope="col">Points</th></tr></thead>
+<tbody>
+<tr><th scope="row">12°C</th><td>0</td></tr>
+<tr><th scope="row">8°C</th><td>4</td></tr>
+<tr><th scope="row">4°C</th><td>12</td></tr>
+<tr><th scope="row">0°C</th><td>22</td></tr>
+<tr><th scope="row">−5°C</th><td>35</td></tr>
+</tbody></table>
+
+<h3>Rain during the round</h3>
+<p>This is the total for all the hours you are out.</p>
+<table class="points" id="rain">
+<caption>Points lost for rain during the round</caption>
+<thead><tr><th scope="col">Rain</th><th scope="col">Points</th></tr></thead>
+<tbody>
+<tr><th scope="row">0 mm</th><td>0</td></tr>
+<tr><th scope="row">0.5 mm</th><td>6</td></tr>
+<tr><th scope="row">2 mm</th><td>18</td></tr>
+<tr><th scope="row">5 mm</th><td>35</td></tr>
+<tr><th scope="row">10 mm</th><td>55</td></tr>
+</tbody></table>
+
+<h3>Rain beforehand</h3>
+<p>Wet ground uses all the rain in the 24 hours before you tee off, plus half of the 24 hours before that. Links courses drain fast, so only half of that total counts for them. All of it counts for parkland.</p>
+<table class="points" id="wet">
+<caption>Points lost for wet ground</caption>
+<thead><tr><th scope="col">Rain that still counts</th><th scope="col">Points</th></tr></thead>
+<tbody>
+<tr><th scope="row">2 mm</th><td>0</td></tr>
+<tr><th scope="row">5 mm</th><td>6</td></tr>
+<tr><th scope="row">10 mm</th><td>15</td></tr>
+<tr><th scope="row">20 mm</th><td>32</td></tr>
+<tr><th scope="row">30 mm</th><td>50</td></tr>
+</tbody></table>
+
+<h3>Frost</h3>
+<p>Frost uses the ground temperature over the 40 hours before the round, which covers the two nights before a morning tee time. A hard frost still counts the next day, because greens can stay out of use until the soil has thawed. If the forecast has no ground temperature, it is estimated from air temperature, cloud and wind.</p>
+<table class="points" id="frost">
+<caption>Points lost for frost</caption>
+<thead><tr><th scope="col">Ground</th><th scope="col">Points</th></tr></thead>
+<tbody>
+<tr><th scope="row">Frozen for a day or more</th><td>60</td></tr>
+<tr><th scope="row">Hard frost at tee off</th><td>45</td></tr>
+<tr><th scope="row">Frost at tee off</th><td>28</td></tr>
+<tr><th scope="row">Hard frost, still thawing</th><td>22</td></tr>
+<tr><th scope="row">Frost forming during the round</th><td>15</td></tr>
+<tr><th scope="row">Overnight frost, thawed</th><td>6</td></tr>
+</tbody></table>
+
+<h3>Snow, thunder, fog, daylight and course status</h3>
+<table class="points" id="other">
+<caption>Points lost for other things</caption>
+<thead><tr><th scope="col">What</th><th scope="col">Points</th></tr></thead>
+<tbody>
+<tr><th scope="row">Snow lying, 1 cm or more</th><td>80</td></tr>
+<tr><th scope="row">Thunder possible</th><td>60</td></tr>
+<tr><th scope="row">Outside the daylight</th><td>40</td></tr>
+<tr><th scope="row">Closed now, for a round tomorrow</th><td>30</td></tr>
+<tr><th scope="row">Thick fog, below 300 metres</th><td>25</td></tr>
+<tr><th scope="row">Winter or temporary greens</th><td>10</td></tr>
+<tr><th scope="row">Mats in use</th><td>3</td></tr>
+</tbody></table>
+
+<h2>Tee times</h2>
+<ul>
+<li>Every whole hour in daylight is scored, and the best one is suggested. You can also choose a time yourself.</li>
+<li>A round always finishes at least half an hour before that day's sunset at that course, using the round length you set.</li>
+<li>Visitor times apply only where a club publishes them. At Cruden Bay, that means Saturdays from 14:00 and Sundays from 12:30. Tick the clubs where you're a member to lift them and hide the green fee.</li>
+<li>Drive times assume clear roads. For today, tee times you couldn't reach are left out.</li>
+</ul>
+
+<h2>Course status</h2>
+<p>Status is read from the Peterculter and Cruden Bay websites, on a schedule of four times a day. It counts for today and tomorrow only. A course that says it is closed is left out today. No status page was found for Moray.</p>
+
+<h2>Confidence</h2>
+<p>The same round is scored on 51 versions of the forecast. The likely score is the range that the middle 80% of them fall in. Confidence is high when that range is 12 points wide or less, medium up to 28 points, and low beyond that.</p>
+
+<h2>Comparing forecasts</h2>
+<p>The advice always uses Open-Meteo. The comparison table scores the same round on the wind, gusts, temperature and rain from the Met Office and OpenWeather. Frost, wet ground and course status stay the same in every row.</p>
+<p>The Open-Meteo forecast is fetched when you open the page and kept for two hours. The Met Office and OpenWeather forecasts are set to update at about 4 am and 12 noon. A row marked "Met Office*" comes through Open-Meteo, about four hours late.</p>
+
+<h2>Courses you add</h2>
+<p>The forecast, score and drive time work in the same way. The guide holds no status, visitor times or fees for a course you add. If you give a place name instead of a postcode, the forecast is for the middle of that place.</p>
+
+<h2>Your privacy</h2>
+<p>Your settings, starting point and added courses are kept on your device only. To work out a drive or find a course, the postcode or place you type goes to postcodes.io, and the position goes to the OpenStreetMap routing service. The weather services are sent the positions of the courses.</p>
+
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Main forecast, confidence and "Met Office*": <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). The Met Office model data it passes on is <a href="https://open-meteo.com/en/docs/ukmo-api">CC BY-SA 4.0</a>.</li>
+<li>Comparisons: the Met Office, and <a href="https://openweathermap.org/">OpenWeather</a>.</li>
+<li>Drive times: <a href="https://routing.openstreetmap.de/about.html">OSRM</a>, using data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</li>
+<li>Places: <a href="https://postcodes.io/">postcodes.io</a>, which contains OS and Royal Mail data © Crown copyright and database right.</li>
+<li>Coastline: Natural Earth.</li>
+<li>Status, visitor times and fees: <a href="https://www.petercultergolfclub.co.uk/">Peterculter Golf Club</a>, <a href="https://crudenbaygolfclub.co.uk/">Cruden Bay Golf Club</a> and <a href="https://www.moraygolf.co.uk/">Moray Golf Club</a>. Fees marked "about" come from other listings. The guide is independent of the clubs.</li>
+</ul>
+<p>The code is <a href="https://github.com/kitmacleod/golf-weather-guide">on GitHub</a>, free to reuse under the <a href="https://github.com/kitmacleod/golf-weather-guide/blob/main/LICENSE">MIT licence</a>.</p>
+<a class="back" href="./">Back to the guide</a>
+</main>
+</body>
+</html>

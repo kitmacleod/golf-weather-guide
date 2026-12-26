@@ -42,6 +42,16 @@ const windCost = (wind, maxWind) => interpolate(wind, WIND_POINTS[maxWind]);
 const gustCost = (gust, maxWind) => interpolate(gust - maxWind, GUST_POINTS);
 const rainCost = (rain) => interpolate(rain, RAIN_POINTS);
 const temperatureCost = (temperature) => interpolate(temperature, TEMPERATURE_POINTS);
+const wetGroundCost = (rain) => interpolate(rain, WET_GROUND_POINTS);
+
+/** Points lost for each thing. tests/page.test.js checks the tables in methodology.html against these. */
+export const COSTS = {
+  wind: windCost,
+  gust: (above) => gustCost(above, 0),
+  temperature: temperatureCost,
+  rain: rainCost,
+  wet: wetGroundCost,
+};
 
 function toScore(costs, wind) {
   const score = Math.max(0, Math.round(100 - sum(costs)));
@@ -152,7 +162,7 @@ export function scoreRound(course, forecast, start, hours, maxWind) {
       id: 'wet',
       label: 'Rain beforehand',
       text: twoDayRain < 0.1 ? 'Dry' : `${lastDayRain.toFixed(1)} mm, ${twoDayRain.toFixed(1)} in 2 days`,
-      points: interpolate((lastDayRain + dayBeforeRain / 2) * course.drain, WET_GROUND_POINTS),
+      points: wetGroundCost((lastDayRain + dayBeforeRain / 2) * course.drain),
     },
     { id: 'frost', label: 'Frost', text: groundFrost.text, points: groundFrost.points },
     ...hazards(forecast, start, hours, during),

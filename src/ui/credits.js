@@ -4,10 +4,10 @@ const CREDITS = {
   metOfficeLate:
     '*Met Office forecast through Open-Meteo, which arrives about four hours late (<a href="https://open-meteo.com/en/docs/ukmo-api">CC BY-SA 4.0</a>). ',
   openWeather:
-    'Weather data provided by <a href="https://openweathermap.org/">OpenWeather</a>.<br>' +
+    'Weather data provided by <a href="https://openweathermap.org/">OpenWeather</a> ' +
     '<a href="https://openweathermap.org/"><picture>' +
     '<source srcset="images/openweather-dark.png" media="(prefers-color-scheme: dark)">' +
-    '<img src="images/openweather.png" alt="OpenWeather" width="93" height="40" style="margin-top:8px">' +
+    '<img src="images/openweather.png" alt="OpenWeather" width="65" height="28">' +
     '</picture></a>',
 };
 

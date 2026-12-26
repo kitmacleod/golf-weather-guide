@@ -159,35 +159,13 @@
 </main>
 <footer class="foot"><div class="wrap">
   <p><strong>Ring the club before you set off.</strong> This is a forecast. The greenkeeper decides on temporary greens and closures.</p>
-  <details><summary>How the score works</summary>
-    <p>Every course starts at 100 and loses points for each thing that would spoil the round. The points are a starting judgement and have not yet been checked against real rounds.</p>
-    <ul>
-      <li>Average wind is light below 10 mph (16 km/h), moderate from 10, strong from 20 (32 km/h) and very tricky from 30 (48 km/h). Your wind setting decides how soon wind and gusts cost points. At 30 mph or more a course is never rated better than tough.</li>
-      <li>Suggested tee times always finish at least half an hour before that day's sunset at that course, using the round length you set.</li>
-      <li>Temperature costs points below 12°C, and rain costs points for each millimetre during the round.</li>
-      <li>Wet ground uses the rain in the 24 hours before you tee off, plus half of the 24 hours before that. Links courses drain fast, so they lose about half as much as parkland.</li>
-      <li>Frost looks at ground temperature over the two nights before the round. A hard frost still counts the next day, because greens can stay out of use until the soil has thawed.</li>
-      <li>Visitor tee times are only applied where a club publishes them: at Cruden Bay, Saturdays from 14:00 and Sundays from 12:30. Tick the clubs where you're a member to lift them and hide the green fee.</li>
-      <li>Course status is read from the Peterculter and Cruden Bay websites four times a day. For today and tomorrow, winter greens cost 10 points and mats 3. A closed course is left out today. I found no status page for Moray.</li>
-      <li>Confidence compares 51 versions of the forecast. The likely score is the range that most of them fall in.</li>
-      <li>The comparison scores the same round on each service's wind, gusts, temperature and rain. Frost and wet ground always come from Open-Meteo.</li>
-      <li>For a course you add, everything from the forecast works the same way, but the app holds no status, visitor times or fees for it. If you give a place name, the forecast is for the middle of that place.</li>
-      <li>Drive times assume clear roads. For today, tee times you couldn't reach are left out.</li>
-      <li>Snow on the ground, thunder, thick fog and a tee time outside the daylight all cost heavily.</li>
-      <li>75 or more is good, 55 is playable, 35 is tough, and below that is one to miss.</li>
-    </ul>
-  </details>
-  <div class="cols">
-    <section><h2>About this guide</h2>
-      <p>It helps you choose where and when to play golf in north-east Scotland. It compares Peterculter near Aberdeen, Cruden Bay on the Buchan coast and Moray Golf Club at Lossiemouth. It is independent of the three clubs.</p>
-      <p><a href="https://github.com/kitmacleod/golf-weather-guide">See the code on GitHub</a>, free to reuse under the <a href="https://github.com/kitmacleod/golf-weather-guide/blob/main/LICENSE">MIT licence</a>, or <a href="https://github.com/kitmacleod/golf-weather-guide/issues">report a problem</a>.</p></section>
-    <section><h2>The clubs</h2>
-      <ul><li><a href="https://www.petercultergolfclub.co.uk/">Peterculter Golf Club</a></li><li><a href="https://crudenbaygolfclub.co.uk/">Cruden Bay Golf Club</a></li><li><a href="https://www.moraygolf.co.uk/">Moray Golf Club</a></li></ul></section>
-    <section><h2>Sources</h2>
-      <p>Weather from <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). It is kept for two hours before a new one is fetched.</p>
-      <p id="credit"></p>
-      <p>Drive times from <a href="https://routing.openstreetmap.de/about.html">OSRM</a>, using data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (<a href="https://www.openstreetmap.org/fixthemap">fix the map</a>). Places from <a href="https://postcodes.io/">postcodes.io</a>, which contains OS and Royal Mail data © Crown copyright and database right. Coastline from Natural Earth.</p></section>
-  </div>
+  <ul class="links">
+    <li><a href="methodology.html">Methodology</a></li>
+    <li><a href="https://github.com/kitmacleod/golf-weather-guide">Code on GitHub</a></li>
+    <li><a href="https://github.com/kitmacleod/golf-weather-guide/issues">Report a problem</a></li>
+  </ul>
+  <p class="credits">Weather from <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). <span id="credit"></span></p>
+  <p class="credits">Drive times from <a href="https://routing.openstreetmap.de/about.html">OSRM</a>, using data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (<a href="https://www.openstreetmap.org/fixthemap">fix the map</a>). Places from postcodes.io. <a href="methodology.html#sources">All sources</a>.</p>
 </div></footer>
 <script type="module" src="src/main.js"></script>
 </body>
