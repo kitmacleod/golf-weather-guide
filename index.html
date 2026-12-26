@@ -198,7 +198,7 @@ function drawMap(r){
   const land=COAST.map(([a,b])=>X(a).toFixed(0)+','+Y(b).toFixed(0)).join(' ');
   $('map').innerHTML=`<polygon points="${land}" fill="var(--land)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/>`+
    [['Aberdeen',-2.1,57.15,-76,-4],['Inverness',-3.98,57.45,0,12],['Peterhead',-1.79,57.51,-74,2]].map(([n,a,b,dx,dy])=>`<text x="${X(a)+dx}" y="${Y(b)+dy}" style="font-size:15px;font-weight:400;opacity:.75">${n}</text>`).join('')+
-   r.map((q,i)=>{const x=X(q.course.lon),y=Y(q.course.lat),n=22+Math.min(q.avg,40)*1.1,[lx,ly]=q.course.label;
+   r.map((q,i)=>{const x=X(q.course.lon),y=Y(q.course.lat),n=36+Math.min(q.avg,40)*0.9,[lx,ly]=q.course.label;
     return `<g transform="translate(${x} ${y})"><g transform="rotate(${q.dir+180})" stroke="var(--rain)" stroke-width="4" fill="none" stroke-linecap="round"><path d="M0 ${n/2+14}V${-n/2-14}m-8 10l8-10l8 10"/></g>
     <circle r="19" fill="${i?'var(--bg)':'var(--gorse)'}" stroke="var(--ink)" stroke-width="2"/><text y="6" text-anchor="middle" style="font-size:17px;font-weight:800;${i?'':'fill:#12303b'}">${q.score}</text>
     <text x="${lx+(lx>0?20:0)}" y="${ly}" style="font-size:18px">${esc(q.course.name)}</text></g>`}).join('')+
