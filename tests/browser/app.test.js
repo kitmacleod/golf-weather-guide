@@ -8,6 +8,19 @@ import { ensemble, forecast } from '../weather.js';
 const NOW = new Date('2026-12-26T09:20:00Z');
 const DAYS = Array.from({ length: 8 }, (_, i) => `2026-12-${24 + i}`);
 const LIMIT_REPLY = { status: 429, json: { error: true, reason: 'Daily API request limit exceeded.' } };
+const { hourly } = forecast({}, DAYS);
+const MET_OFFICE = {
+  fetched: '2026-12-26T04:07:30Z',
+  courses: {
+    Peterculter: {
+      time: hourly.time,
+      temp: hourly.temperature_2m,
+      wind: hourly.wind_speed_10m,
+      gust: hourly.wind_gusts_10m,
+      rain: hourly.precipitation,
+    },
+  },
+};
 let browser;
 let server;
 
@@ -37,6 +50,10 @@ function answer(url) {
       const stops = url.pathname.split(';').length;
       return { json: { code: 'Ok', durations: [Array.from({ length: stops }, (_, i) => i * 1200)] } };
     }
+    case 'raw.githubusercontent.com':
+      return url.pathname.endsWith('forecasts.json')
+        ? { json: { sources: { metoffice: MET_OFFICE } } }
+        : { status: 404 };
     default:
       return { status: 404 };
   }
@@ -76,6 +93,20 @@ test('suggests a course and tee time, and shows each course in full', async (t) 
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   assert.ok(overflow <= 0, 'the page does not scroll sideways on a phone');
   assert.deepEqual(errors, []);
+});
+
+test('says when each forecast is from, and an older one keeps its own time', async (t) => {
+  const { page, replies, headline } = await open(t);
+  await headline(/^Today/);
+  assert.equal(await page.locator('#updated').innerText(), 'Last weather forecast 09:20 2026-12-26');
+  await page.getByText('Fetched: Met Office 04:07 2026-12-26.').waitFor();
+  // Only Moray: visitors cannot finish at Cruden Bay on a Saturday, so it has no comparison.
+  assert.equal(await page.getByText('Fetched: Met Office* 09:20 2026-12-26.').count(), 1);
+  replies.next = () => LIMIT_REPLY;
+  await page.clock.setFixedTime(new Date(NOW.getTime() + 3 * 36e5));
+  await page.reload();
+  await headline(/^Tomorrow/);
+  assert.equal(await page.locator('#updated').innerText(), 'Last weather forecast 09:20 2026-12-26');
 });
 
 test('changing the day, wind unit and round length redraws the page, and choices are kept', async (t) => {

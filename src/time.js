@@ -21,6 +21,9 @@ export function ukTime(ms) {
   return `${year}-${month}-${day}T${hour}:${minute}`;
 }
 
+/** A moment, in milliseconds, as '04:00 2026-12-26'. */
+export const ukStamp = (ms) => ukTime(ms).split('T').reverse().join(' ');
+
 export const ukNow = () => ukTime(Date.now());
 export const hourOf = (time) => Number(time.slice(11, 13)) + Number(time.slice(14, 16)) / 60;
 export const weekday = (day) => new Date(`${day}T12:00Z`).getUTCDay();

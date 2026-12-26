@@ -1,6 +1,6 @@
 import { feeOn } from '../courses.js';
 import { compareRound, lastTee, sunset, verdict } from '../scoring.js';
-import { clock, duration, weekday } from '../time.js';
+import { clock, duration, ukStamp, weekday } from '../time.js';
 import { dayChart } from './day-chart.js';
 import { capitalise, escapeHtml, link } from './html.js';
 
@@ -64,16 +64,21 @@ function comparisonTable(round, comparisons, { hours, maxWind }, units) {
     `<tr><th scope="row">${escapeHtml(label)}</th><td>${units.number(wind)}</td><td>${units.number(gust)}</td>` +
     `<td>${Math.round(temperature)}°</td><td>${rain < 0.1 ? 'dry' : rain.toFixed(1)}</td><td><b>${score}</b></td></tr>`;
   const others = comparisons
-    .map(({ label, forecast }) => ({ label, result: compareRound(round, forecast, hours, maxWind) }))
+    .map(({ label, fetchedAt, forecast }) => ({
+      label,
+      fetchedAt,
+      result: compareRound(round, forecast, hours, maxWind),
+    }))
     .filter(({ result }) => result);
   if (!others.length) return '';
 
+  const fetched = others.map(({ label, fetchedAt }) => `${label} ${ukStamp(fetchedAt)}`).join(', ');
   const headings = ['Source', 'Wind', 'Gusts', 'Temp', 'Rain', 'Score'];
   return (
     '<h3>How the forecasts compare</h3><table class="cmp">' +
     `<thead><tr>${headings.map((heading) => `<th scope="col">${heading}</th>`).join('')}</tr></thead>` +
     `<tbody>${row('Open-Meteo', round)}${others.map(({ label, result }) => row(label, result)).join('')}</tbody></table>` +
-    `<p class="key">Wind and gusts in ${units.label}, rain in mm during the round. The app's advice uses Open-Meteo.</p>`
+    `<p class="key">Wind and gusts in ${units.label}, rain in mm during the round. The app's advice uses Open-Meteo. Fetched: ${escapeHtml(fetched)}.</p>`
   );
 }
 

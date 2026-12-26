@@ -2,11 +2,13 @@ name: Forecast comparison
 # Needs the repository secrets MET_OFFICE_KEY and OPENWEATHER_KEY. Without them it does nothing.
 on:
   schedule:
-    - cron: '41 */2 * * *'
+    # Just after 4 am and 12 noon, because GitHub is busiest on the hour. Twice a day keeps API calls low.
+    - cron: '7 4,12 * * *'
+      timezone: Europe/London
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [scripts/forecasts.js, scripts/files.js, src/courses.js, src/time.js, .github/workflows/forecasts.yml]
+    paths: [scripts/forecasts.js, .github/workflows/forecasts.yml]
 permissions:
   contents: write
 concurrency: course-status

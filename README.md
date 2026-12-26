@@ -59,7 +59,7 @@ Common changes:
 Both write to the `status` branch, which the page reads.
 
 - **Course status** reads the Peterculter and Cruden Bay websites four times a day into `status.json`. It also notices when a club's fees page changes.
-- **Forecast comparison** fetches the Met Office and OpenWeather forecasts every two hours into `forecasts.json`. It needs the repository secrets `MET_OFFICE_KEY` and `OPENWEATHER_KEY`. Never put a key in a file here.
+- **Forecast comparison** fetches the Met Office and OpenWeather forecasts at about 4 am and 12 noon, UK time, into `forecasts.json`. It needs the repository secrets `MET_OFFICE_KEY` and `OPENWEATHER_KEY`. Never put a key in a file here.
 
 ## Data
 
@@ -67,3 +67,7 @@ Both write to the `status` branch, which the page reads.
 - Comparisons by the Met Office and [OpenWeather](https://openweathermap.org/).
 - Drive times by OSRM at routing.openstreetmap.de, and places by postcodes.io.
 - The coastline in `src/coast.js` is simplified from Natural Earth (public domain).
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). The licence does not cover the OpenWeather logos in `images/` or any weather, map or place data, which stay under their providers' own terms.

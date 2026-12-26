@@ -1,6 +1,7 @@
 {
   "name": "golf-weather-guide",
   "private": true,
+  "license": "MIT",
   "description": "Suggests where and when to play golf from the weather.",
   "type": "module",
   "scripts": {

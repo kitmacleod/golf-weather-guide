@@ -22,7 +22,7 @@ export function createState() {
     fetchedAt: null,
     ensembles: [],
     notices: [],
-    comparisons: [], // {label, forecasts} for each other weather service
+    comparisons: [], // {source, label, forecasts, fetchedAt} for each other weather service
     isFindingDrive: false,
   };
 }
@@ -50,6 +50,6 @@ export const candidates = (state) =>
     isMember: isMember(state, course),
     driveMinutes: driveTo(state, course),
     comparisons: state.comparisons
-      .map(({ label, forecasts }) => ({ label, forecast: forecasts[i] }))
+      .map(({ label, forecasts, fetchedAt }) => ({ label, fetchedAt, forecast: forecasts[i] }))
       .filter(({ forecast }) => forecast),
   }));

@@ -25,37 +25,43 @@ async function loadMainForecast() {
   }
 }
 
-/** The other weather services, for the comparison table. */
-function comparisonsFrom(feeds, metForecasts) {
-  const direct = (source) => {
-    const feed = feeds?.[source];
-    const isRecent = feed && Date.now() - Date.parse(feed.fetched) < DAY_MS;
-    return state.courses.map((course) => (isRecent ? feed.courses[course.name] : undefined));
+/**
+ * The other weather services, for the comparison table.
+ * feeds = what the scheduled job last wrote. met = the Met Office forecast through Open-Meteo, for courses it does not cover.
+ */
+function comparisonsFrom(feeds, met) {
+  const direct = (name) => {
+    const feed = feeds?.[name];
+    const fetchedAt = Date.parse(feed?.fetched);
+    const isRecent = Date.now() - fetchedAt < DAY_MS;
+    return { fetchedAt, forecasts: state.courses.map((course) => (isRecent ? feed.courses[course.name] : undefined)) };
   };
   const metOffice = direct('metoffice');
-  const metOfficeLate = state.courses.map((_, i) =>
-    !metOffice[i] && metForecasts?.[i] ? toComparable(metForecasts[i]) : undefined,
-  );
+  const metOfficeLate = {
+    fetchedAt: met?.fetchedAt,
+    forecasts: state.courses.map((_, i) =>
+      !metOffice.forecasts[i] && met?.forecasts[i] ? toComparable(met.forecasts[i]) : undefined,
+    ),
+  };
   return [
-    { source: 'metOffice', label: 'Met Office', forecasts: metOffice },
-    { source: 'metOfficeLate', label: 'Met Office*', forecasts: metOfficeLate },
-    { source: 'openWeather', label: 'OpenWeather', forecasts: direct('openweather') },
+    { source: 'metOffice', label: 'Met Office', ...metOffice },
+    { source: 'metOfficeLate', label: 'Met Office*', ...metOfficeLate },
+    { source: 'openWeather', label: 'OpenWeather', ...direct('openweather') },
   ].filter(({ forecasts }) => forecasts.some(Boolean));
 }
 
 /** Course notices, confidence and comparisons. The page works without any of them. */
 async function loadExtras() {
   const optional = (promise) => promise.catch(() => null);
-  const optionalForecasts = (name) => optional(loadForecasts(name, state.courses).then(({ forecasts }) => forecasts));
-  const [notices, ensembles, metForecasts, feeds] = await Promise.all([
+  const [notices, spread, met, feeds] = await Promise.all([
     optional(loadFeed('status')),
-    optionalForecasts('spread'),
-    optionalForecasts('met'),
+    optional(loadForecasts('spread', state.courses)),
+    optional(loadForecasts('met', state.courses)),
     optional(loadFeed('feeds')),
   ]);
   if (notices) state.notices = state.courses.map((course) => notices[course.name]);
-  if (ensembles) state.ensembles = ensembles;
-  state.comparisons = comparisonsFrom(feeds, metForecasts);
+  if (spread) state.ensembles = spread.forecasts;
+  state.comparisons = comparisonsFrom(feeds, met);
   $('credit').innerHTML = creditsHtml(state.comparisons);
   redraw();
 }

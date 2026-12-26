@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readMetOffice, readOpenWeather } from '../scripts/forecasts.js';
-import { HOUR_MS, ukTime } from '../src/time.js';
+import { HOUR_MS, ukStamp, ukTime } from '../src/time.js';
 
 const START = Date.parse('2026-12-27T09:00Z');
 
 test('times are UK local, summer included', () => {
   assert.equal(ukTime(START), '2026-12-27T09:00');
   assert.equal(ukTime(Date.parse('2027-07-01T09:00Z')), '2027-07-01T10:00');
+  assert.equal(ukStamp(START), '09:00 2026-12-27');
 });
 
 test('OpenWeather three-hour steps become hours, in mph, with the rain shared out', () => {

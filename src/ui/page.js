@@ -1,7 +1,7 @@
 // Draws the page from the state.
 import { outlook, ranked, reason } from '../planner.js';
 import { candidates, choices } from '../state.js';
-import { clock, dayName, ukNow } from '../time.js';
+import { clock, dayName, ukNow, ukStamp } from '../time.js';
 import { courseCard } from './course-card.js';
 import { $ } from './html.js';
 import { mapSvg } from './map.js';
@@ -11,13 +11,6 @@ import { windUnits } from './units.js';
 
 const DAYS_SHOWN = 6;
 const BAD_SCORE = 35;
-
-const fetchedTime = new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'Europe/London',
-  weekday: 'short',
-  hour: '2-digit',
-  minute: '2-digit',
-});
 
 function setHeadline(headline, why) {
   $('head').textContent = headline;
@@ -49,7 +42,7 @@ function drawHeadline(best, shut, dayText) {
 export function draw(state) {
   drawTravelSummary(state);
   if (!state.forecasts) return;
-  $('stamp').textContent = `Forecast fetched ${fetchedTime.format(new Date(state.fetchedAt))}.`;
+  $('updated').textContent = `Last weather forecast ${ukStamp(state.fetchedAt)}`;
 
   const units = windUnits(state.settings.unit);
   for (const option of $('max').options) {
