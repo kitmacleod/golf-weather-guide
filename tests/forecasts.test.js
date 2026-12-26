@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { readMetOffice, readOpenWeather } from '../scripts/forecasts.js';
+import { HOUR_MS, ukTime } from '../src/time.js';
+
+const START = Date.parse('2026-12-27T09:00Z');
+
+test('times are UK local, summer included', () => {
+  assert.equal(ukTime(START), '2026-12-27T09:00');
+  assert.equal(ukTime(Date.parse('2027-07-01T09:00Z')), '2027-07-01T10:00');
+});
+
+test('OpenWeather three-hour steps become hours, in mph, with the rain shared out', () => {
+  const forecast = readOpenWeather({
+    list: [
+      { dt: START / 1000, main: { temp: 4 }, wind: { speed: 4, gust: 8 } },
+      { dt: START / 1000 + 3 * 3600, main: { temp: 7 }, wind: { speed: 10, gust: 15 }, rain: { '3h': 3 } },
+    ],
+  });
+  assert.deepEqual(forecast.time, ['2026-12-27T09:00', '2026-12-27T10:00', '2026-12-27T11:00', '2026-12-27T12:00']);
+  assert.deepEqual(forecast.rain, [0, 1, 1, 1]);
+  assert.deepEqual(forecast.temp, [4, 5, 6, 7]);
+  assert.equal(forecast.wind[3], 22.37);
+  assert.equal(forecast.gust[1], 33.55);
+});
+
+test('Met Office hourly steps run on into three-hourly ones without overlap', () => {
+  const step = (hour, weather) => ({
+    time: new Date(START + hour * HOUR_MS).toISOString(),
+    windSpeed10m: 5,
+    max10mWindGust: 9,
+    totalPrecipAmount: 0,
+    ...weather,
+  });
+  const reply = (...timeSeries) => ({ features: [{ properties: { timeSeries } }] });
+  const between = (minScreenAirTemp, maxScreenAirTemp) => ({ minScreenAirTemp, maxScreenAirTemp });
+  const forecast = readMetOffice(
+    reply(step(0, { screenTemperature: 5 }), step(1, { screenTemperature: 6 })),
+    reply(step(-2, between(9, 9)), step(1, between(9, 9)), step(4, { ...between(8, 10), totalPrecipAmount: 6 })),
+  );
+  assert.deepEqual(forecast.temp, [5, 6, 7, 8, 9]);
+  assert.deepEqual(forecast.rain, [0, 0, 2, 2, 2]);
+});

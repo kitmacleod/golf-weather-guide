@@ -1,0 +1,530 @@
+/* Colours, for light and dark */
+:root {
+  color-scheme: light dark;
+  --sea: light-dark(#b9dbe3, #0e2a35);
+  --land: light-dark(#f4edc4, #2b3a2f);
+  --bg: light-dark(#ffffff, #0b1d25);
+  --ink: light-dark(#12303b, #e9f2f0);
+  --soft: light-dark(#48626b, #a9bfc3);
+  --line: light-dark(#cddde0, #274450);
+  --rain: light-dark(#1f6f9c, #6fb9e0);
+  --gorse: #f3c313;
+  --flag: light-dark(#bd2a1c, #ff8a78);
+  --good: light-dark(#1d6b3c, #7fd39a);
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/* Base */
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    16px/1.5 Overpass,
+    'Segoe UI',
+    sans-serif;
+  overflow-x: clip;
+}
+.wrap {
+  max-width: 1200px;
+  margin: auto;
+  padding: 0 18px;
+}
+
+/* Top: day buttons, headline, settings and map */
+.top {
+  background: var(--sea);
+}
+.top .wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 8px 32px;
+  align-items: center;
+  padding-top: 20px;
+}
+.days {
+  grid-column: 1/-1;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px;
+}
+.days button {
+  flex: none;
+}
+button,
+select {
+  font:
+    600 16px Overpass,
+    'Segoe UI',
+    sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  min-height: 44px;
+  padding: 6px 14px;
+  cursor: pointer;
+}
+button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+}
+:focus-visible {
+  outline: 3px solid var(--flag);
+  outline-offset: 2px;
+}
+h1 {
+  font-size: clamp(32px, 5vw, 50px);
+  line-height: 1.05;
+  font-weight: 800;
+  margin: 14px 0 12px;
+  text-wrap: balance;
+}
+.why {
+  font-size: 18px;
+  margin: 0 0 18px;
+  max-width: 46ch;
+}
+.set {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.set label {
+  display: grid;
+  gap: 3px;
+  font-size: 14px;
+}
+figure {
+  margin: 0 0 14px;
+}
+figcaption {
+  font-size: 15px;
+  margin-top: 6px;
+}
+#map {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+#map text {
+  fill: var(--ink);
+  font-weight: 600;
+}
+#map > text {
+  paint-order: stroke;
+  stroke: var(--land);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+/* Five-day table */
+.plan {
+  padding-top: 28px;
+}
+.plan h2 {
+  font-size: 28px;
+  line-height: 1.15;
+  margin: 0 0 6px;
+}
+.plan > p {
+  margin: 0 0 12px;
+  max-width: 70ch;
+}
+#grid {
+  overflow-x: auto;
+}
+.row {
+  display: grid;
+  grid-template-columns: 120px repeat(var(--n, 3), minmax(0, 1fr));
+  min-width: calc(120px + var(--n, 3) * 120px);
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.row.heads {
+  border: 0;
+  padding-bottom: 4px;
+  align-items: end;
+}
+.heads span {
+  display: block;
+  font-size: 14px;
+  color: var(--soft);
+}
+.row button {
+  align-self: start;
+  padding: 6px 10px;
+}
+.cell {
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.cell p {
+  margin: 0;
+}
+.cell b {
+  font-size: 24px;
+  line-height: 1.1;
+}
+.cell span {
+  display: block;
+}
+.cell i {
+  font-style: normal;
+  white-space: nowrap;
+}
+.best {
+  background: var(--gorse);
+  color: #12303b;
+}
+.best .bad {
+  color: #8c1a0e;
+}
+
+/* Course cards */
+.courses {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 36px;
+  padding-top: 30px;
+  padding-bottom: 20px;
+}
+.c h2 {
+  font-size: 24px;
+  line-height: 1.15;
+  margin: 0;
+}
+.c .kind {
+  color: var(--soft);
+  margin: 2px 0 10px;
+  font-size: 15px;
+}
+.v {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 8px;
+}
+.v b {
+  font-size: 46px;
+  line-height: 1;
+  font-weight: 800;
+}
+.v span {
+  font-weight: 600;
+}
+.good {
+  color: var(--good);
+}
+.bad {
+  color: var(--flag);
+}
+dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  border-top: 1px solid var(--line);
+}
+dl > div {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1/-1;
+  column-gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+}
+dt {
+  color: var(--soft);
+}
+dd {
+  margin: 0;
+}
+dd + dd {
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+.hit dd {
+  font-weight: 600;
+}
+.hit dd + dd {
+  color: var(--flag);
+}
+.c h3 {
+  font-size: 16px;
+  margin: 18px 0 2px;
+}
+.c svg {
+  width: 100%;
+  height: 150px;
+  display: block;
+}
+.c svg text {
+  font-size: 13px;
+  fill: var(--soft);
+}
+.key {
+  font-size: 14px;
+  color: var(--soft);
+  margin: 2px 0 10px;
+}
+a {
+  color: inherit;
+}
+
+/* Footer */
+.foot {
+  background: var(--land);
+  margin-top: 20px;
+}
+.foot .wrap {
+  padding-top: 22px;
+  padding-bottom: 30px;
+}
+.foot p,
+.foot li {
+  max-width: 70ch;
+}
+.cols {
+  display: grid;
+  grid-template-columns: 1.4fr 0.8fr 1.2fr;
+  gap: 8px 40px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--soft);
+}
+.cols h2 {
+  font-size: 18px;
+  margin: 8px 0 4px;
+}
+.cols p {
+  margin: 0 0 8px;
+}
+.cols ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.cols li {
+  padding: 3px 0;
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 44px;
+  align-content: center;
+}
+
+/* Panels: membership, travel and courses */
+#you,
+#mine {
+  margin: 0 0 6px;
+  max-width: 560px;
+}
+#you {
+  margin-top: -8px;
+}
+#mine h3 {
+  font-size: 16px;
+  margin: 12px 0 4px;
+}
+#list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+#list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+}
+#list small {
+  display: block;
+  font-size: 14px;
+}
+#add label {
+  display: block;
+  font-size: 14px;
+}
+#add .go {
+  align-items: end;
+}
+#add input {
+  font:
+    16px Overpass,
+    'Segoe UI',
+    sans-serif;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 12px;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+#add span {
+  flex: 1 1 190px;
+}
+#add select {
+  width: 100%;
+}
+#found {
+  font-weight: 600;
+  margin: 8px 0;
+}
+#found:empty {
+  display: none;
+}
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 4px 0 12px;
+}
+legend,
+#start label {
+  font-size: 14px;
+  padding: 0;
+}
+#member {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+#member label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+#member input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--ink);
+}
+.go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 3px;
+}
+#postcode {
+  font:
+    16px Overpass,
+    'Segoe UI',
+    sans-serif;
+  width: 130px;
+  min-height: 44px;
+  padding: 6px 12px;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  text-transform: uppercase;
+}
+#trip {
+  font-weight: 600;
+  margin: 8px 0;
+}
+#trip:empty {
+  display: none;
+}
+.small {
+  font-size: 14px;
+  margin: 6px 0 0;
+}
+
+/* Forecast comparison and club details */
+.cmp {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  margin-top: 4px;
+}
+.cmp th {
+  text-align: left;
+  font-weight: 400;
+  color: var(--soft);
+}
+.cmp td,
+.cmp th {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.cmp td,
+.cmp thead th:not(:first-child) {
+  text-align: right;
+  padding-left: 8px;
+}
+.info {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+}
+.info li {
+  padding: 3px 0;
+}
+#note {
+  font-weight: 600;
+  padding: 8px 0;
+  margin: 0;
+}
+#note:empty {
+  display: none;
+}
+.heads strong {
+  line-height: 1.2;
+  display: block;
+}
+
+/* Small screens */
+@media (max-width: 600px) {
+  .row {
+    grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr));
+    gap: 6px;
+    min-width: 0;
+  }
+  .many .row {
+    min-width: calc(var(--n) * 106px);
+  }
+  .many .row button {
+    position: sticky;
+    left: 0;
+  }
+  .row button,
+  .heads > span {
+    grid-column: 1/-1;
+  }
+  .row button {
+    justify-self: start;
+  }
+  .cell {
+    padding: 8px 6px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 860px) {
+  .top .wrap,
+  .courses,
+  .cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
