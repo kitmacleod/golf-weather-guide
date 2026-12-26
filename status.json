@@ -1,19 +1,19 @@
 {
- "updated": "2026-12-26T09:32:22.799Z",
+ "updated": "2026-12-26T09:35:07.652Z",
  "courses": {
   "Peterculter": {
    "text": "Course open, 16 Yes",
-   "checked": "2026-12-26T09:32:22.799Z"
+   "checked": "2026-12-26T09:35:07.652Z"
   },
   "Cruden Bay": {
    "text": "Championship & St Olaf Course: Frost Courses (Mats in use on fairway and semi rough)",
-   "checked": "2026-12-26T09:32:22.799Z",
+   "checked": "2026-12-26T09:35:07.652Z",
    "feesChanged": false,
-   "feesChecked": "2026-12-26T09:32:22.799Z"
+   "feesChecked": "2026-12-26T09:35:07.652Z"
   },
   "Moray, Lossiemouth": {
    "feesChanged": false,
-   "feesChecked": "2026-12-26T09:32:22.799Z"
+   "feesChecked": "2026-12-26T09:35:07.652Z"
   }
  }
 }
