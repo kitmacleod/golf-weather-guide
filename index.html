@@ -647,7 +647,7 @@ async function extras(){
   if(own.some(Boolean)) others.met={label:'Met Office',courses:own};
   if(late.some(Boolean)) others.metLate={label:'Met Office*',courses:late};
   if(direct('openweather')) others.openweather={label:'OpenWeather',courses:direct('openweather')};
-  $('credit').innerHTML=(others.met?'Powered by Met Office data. ':'')+(others.metLate?'*Met Office forecast through Open-Meteo, which arrives about four hours late (<a href="https://open-meteo.com/en/docs/ukmo-api">CC BY-SA 4.0</a>). ':'')+(direct('openweather')?'Weather data provided by <a href="https://openweathermap.org/">OpenWeather</a>.':'');
+  $('credit').innerHTML=(others.met?'Powered by Met Office data. ':'')+(others.metLate?'*Met Office forecast through Open-Meteo, which arrives about four hours late (<a href="https://open-meteo.com/en/docs/ukmo-api">CC BY-SA 4.0</a>). ':'')+(direct('openweather')?'Weather data provided by <a href="https://openweathermap.org/">OpenWeather</a>.<br><a href="https://openweathermap.org/"><picture><source srcset="openweather-dark.png" media="(prefers-color-scheme: dark)"><img src="openweather.png" alt="OpenWeather" width="93" height="40" style="margin-top:8px"></picture></a>':'');
   draw();
 }
 // Drop saved forecasts for courses that are no longer shown.
