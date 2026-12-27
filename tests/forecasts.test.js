@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readMetOffice, readOpenWeather } from '../scripts/forecasts.js';
+import { isDue, readMetOffice, readOpenWeather } from '../scripts/forecasts.js';
 import { HOUR_MS, ukStamp, ukTime } from '../src/time.js';
 
 const START = Date.parse('2026-12-27T09:00Z');
@@ -41,4 +41,17 @@ test('Met Office hourly steps run on into three-hourly ones without overlap', ()
   );
   assert.deepEqual(forecast.temp, [5, 6, 7, 8, 9]);
   assert.deepEqual(forecast.rain, [0, 0, 2, 2, 2]);
+});
+
+test('a new forecast is fetched once after 4 am and once after 12 noon, UK time', () => {
+  const due = (fetched, now) => isDue(fetched, Date.parse(now));
+  assert.equal(due(undefined, '2026-12-27T09:00Z'), true);
+  assert.equal(due('2026-12-26T16:27Z', '2026-12-27T03:59Z'), false);
+  assert.equal(due('2026-12-26T16:27Z', '2026-12-27T04:07Z'), true);
+  assert.equal(due('2026-12-27T04:07Z', '2026-12-27T08:37Z'), false);
+  assert.equal(due('2026-12-27T08:37Z', '2026-12-27T12:07Z'), true);
+  assert.equal(due('2026-12-27T12:07Z', '2026-12-27T16:37Z'), false);
+  // In summer, 4 am in the UK is 3 am UTC.
+  assert.equal(due('2027-07-01T12:00Z', '2027-07-02T03:07Z'), true);
+  assert.equal(due('2027-07-01T12:00Z', '2027-07-02T02:59Z'), false);
 });

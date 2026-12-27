@@ -2,8 +2,9 @@ name: Forecast comparison
 # Needs the repository secrets MET_OFFICE_KEY and OPENWEATHER_KEY. Without them it does nothing.
 on:
   schedule:
-    # Just after 4 am and 12 noon, because GitHub is busiest on the hour. Twice a day keeps API calls low.
-    - cron: '7 4,12 * * *'
+    # GitHub often starts jobs hours late or drops them, so this tries every half hour after 4 am and 12 noon.
+    # The script fetches once for each of those times, and later tries do nothing.
+    - cron: '7,37 4-8,12-16 * * *'
       timezone: Europe/London
   workflow_dispatch:
   push:

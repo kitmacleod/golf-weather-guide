@@ -1,13 +1,17 @@
 // Fetches the Met Office and OpenWeather forecasts, whose keys must stay private, for the app to compare.
 //   node scripts/forecasts.js <output file>
+// Fetches once after 4 am and once after 12 noon, UK time, however often it is started. Set FORCE=1 to fetch anyway.
 // Keys come from MET_OFFICE_KEY and OPENWEATHER_KEY in the environment. Either can be missing.
 import { BUILT_IN } from '../src/courses.js';
-import { HOUR_MS, ukTime } from '../src/time.js';
+import { DAY_MS, HOUR_MS, hourOf, ukTime } from '../src/time.js';
 import { isMain, readJson, request, writeJson } from './files.js';
 
 const MPH_PER_METRE_A_SECOND = 2.236936;
 /** The longest gap between two forecast times that is filled in, in hours. */
 const LONGEST_STEP = 6;
+
+/** The hours of the day, UK time, after which a new forecast is wanted. */
+const FETCH_HOURS = [4, 12];
 
 const twoPlaces = (number) => (Number.isFinite(number) ? Math.round(number * 100) / 100 : null);
 const getJson = async (url, headers) => (await request(url, headers)).json();
@@ -90,6 +94,15 @@ const SERVICES = [
   },
 ];
 
+/** Whether a forecast from `fetched` (an ISO time, or nothing) is older than the last time a new one was wanted. */
+export function isDue(fetched, now) {
+  if (!fetched) return true;
+  const hour = FETCH_HOURS.findLast((each) => each <= hourOf(ukTime(now)));
+  const day = ukTime(hour === undefined ? now - DAY_MS : now).slice(0, 10);
+  const wanted = `${day}T${String(hour ?? FETCH_HOURS.at(-1)).padStart(2, '0')}:00`;
+  return ukTime(Date.parse(fetched)) < wanted;
+}
+
 async function loadEveryCourse(service, key) {
   const courses = {};
   for (const course of BUILT_IN) {
@@ -107,6 +120,10 @@ if (isMain(import.meta)) {
     const key = process.env[service.keyName]?.trim();
     if (!key) {
       console.log(service.name, 'has no key yet');
+      continue;
+    }
+    if (!process.env.FORCE && !isDue(output.sources[service.name]?.fetched, Date.now())) {
+      console.log(service.name, 'is already up to date');
       continue;
     }
     try {

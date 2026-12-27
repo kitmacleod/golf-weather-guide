@@ -60,7 +60,7 @@ Common changes:
 Both write to the `status` branch, which the page reads.
 
 - **Course status** reads the Peterculter and Cruden Bay websites four times a day into `status.json`. It also notices when a club's fees page changes.
-- **Forecast comparison** fetches the Met Office and OpenWeather forecasts at about 4 am and 12 noon, UK time, into `forecasts.json`. It needs the repository secrets `MET_OFFICE_KEY` and `OPENWEATHER_KEY`. Never put a key in a file here.
+- **Forecast comparison** fetches the Met Office and OpenWeather forecasts once after 4 am and once after 12 noon, UK time, into `forecasts.json`. GitHub can start scheduled jobs hours late, so it tries several times and skips the rest. It needs the repository secrets `MET_OFFICE_KEY` and `OPENWEATHER_KEY`. Never put a key in a file here.
 
 ## Data
 
