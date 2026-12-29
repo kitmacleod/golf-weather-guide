@@ -1,10 +1,19 @@
 import js from '@eslint/js';
+import { defineConfig, globalIgnores } from 'eslint/config';
 import globals from 'globals';
+import tseslint from 'typescript-eslint';
 
-export default [
+export default defineConfig(
+  globalIgnores(['dist/']),
   js.configs.recommended,
+  tseslint.configs.strict,
   { files: ['src/**'], languageOptions: { globals: globals.browser } },
   { files: ['scripts/**', 'tests/**'], languageOptions: { globals: globals.node } },
-  { files: ['tests/browser/**'], languageOptions: { globals: globals.browser } },
-  { rules: { eqeqeq: 'error', 'no-shadow': 'error', 'no-var': 'error', 'prefer-const': 'error' } },
-];
+  {
+    rules: {
+      eqeqeq: 'error',
+      '@typescript-eslint/no-shadow': 'error',
+      '@typescript-eslint/consistent-type-imports': 'error',
+    },
+  },
+);

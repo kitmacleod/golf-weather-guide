@@ -1,4 +1,5 @@
-src/coast.js
+dist/
+src/coast.ts
 index.html
 *.svg
 package-lock.json

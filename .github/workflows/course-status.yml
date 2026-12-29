@@ -6,7 +6,7 @@ on:
   push:
     branches: [main]
     paths:
-      [scripts/course-status.js, scripts/files.js, src/courses.js, src/time.js, .github/workflows/course-status.yml]
+      [scripts/course-status.ts, scripts/files.ts, src/courses.ts, src/time.ts, .github/workflows/course-status.yml]
 permissions:
   contents: write
 concurrency: course-status
@@ -16,12 +16,15 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
       # The result lives on its own branch so it never clutters main.
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if git fetch --depth 1 origin status; then git worktree add out FETCH_HEAD
           else git worktree add --detach out && git -C out checkout --orphan status-new && git -C out rm -rfq .; fi
-          node scripts/course-status.js out/status.json | tee run.log
+          node scripts/course-status.ts out/status.json | tee run.log
           cp run.log out/last-run.txt
           cd out && git add status.json last-run.txt && git commit -qm "Course status" && git push origin HEAD:status
