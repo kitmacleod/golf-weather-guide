@@ -1,11 +1,11 @@
 // "Membership and travel": where someone is a member, and the drive to each course.
+import { shortName } from '../courses.ts';
 import { driveMinutes, findPostcode, isPostcode, PlaceError, tidyPostcode } from '../places.ts';
 import { driveTo, isMember, saveSettings } from '../state.ts';
 import { duration } from '../time.ts';
 import { $, escapeHtml } from './html.ts';
 import type { Course, Position, State, Trip } from '../types.ts';
 
-const shortName = (course: Course) => course.name.split(',')[0];
 const say = (text: string) => {
   $('trip').textContent = text;
 };

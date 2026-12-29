@@ -3,9 +3,10 @@ import { outlook, ranked, reason } from '../planner.ts';
 import { candidates, choices } from '../state.ts';
 import { clock, dayName, ukNow, ukStamp } from '../time.ts';
 import { courseCard } from './course-card.ts';
+import { dayPicker } from './day-tiles.ts';
 import { $ } from './html.ts';
 import { mapSvg } from './map.ts';
-import { dayButton, outlookTable } from './outlook-table.ts';
+import { outlookTable } from './outlook-table.ts';
 import { drawTravelSummary } from './travel-panel.ts';
 import { windUnits } from './units.ts';
 import type { Forecast, Round, ShutOption, State } from '../types.ts';
@@ -67,7 +68,7 @@ export function draw(state: State): void {
   const rounds = playable.map((option) => option.round);
   const shut = options.filter((option): option is ShutOption => !option.round);
 
-  $('days').innerHTML = days.map((each) => dayButton(each, day, today)).join('');
+  $('days').innerHTML = dayPicker(table, day, today, units);
   drawHeadline(rounds, shut, dayName(day, today));
   $('map').innerHTML = mapSvg(
     rounds,

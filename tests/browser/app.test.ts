@@ -91,6 +91,12 @@ async function open(t: TestContext, viewport = { width: 390, height: 844 }) {
 test('suggests a course and tee time, and shows each course in full', async (t) => {
   const { page, errors, headline } = await open(t);
   await headline(/^Today: Peterculter, tee off at 10:00$/);
+  const today = (await page.locator('#days button').first().innerText()).split('\n');
+  assert.deepEqual(
+    [today[0], ...today.slice(2)],
+    ['Today', 'Peterculter', 'Tee off 10:00', 'Wind 19 mph', 'Gusts 15', 'Dry', '12°C'],
+  );
+  assert.equal(await page.locator('#days button').count(), 6);
   await page.getByText('High confidence: likely score').first().waitFor();
   assert.equal(await page.locator('#courses .c').count(), 3);
   assert.equal(await page.locator('#map g').count(), 3);
@@ -111,6 +117,17 @@ test('says when each forecast is from, and an older one keeps its own time', asy
   await page.reload();
   await headline(/^Tomorrow/);
   assert.equal(await page.locator('#updated').innerText(), 'Last weather forecast 09:20 2026-12-26');
+});
+
+test('a day tile warns of frost at tee off', async (t) => {
+  const { page, replies, headline } = await open(t);
+  await headline(/^Today/);
+  const frosty = forecast({ soil_temperature_0cm: -1 }, DAYS);
+  replies.next = (url) =>
+    url.hostname === 'api.open-meteo.com' ? { json: [frosty, frosty, frosty] } : { status: 404 };
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.locator('#days .tile', { hasText: 'Frost' }).first().waitFor();
 });
 
 test('changing the day, wind unit and round length redraws the page, and choices are kept', async (t) => {

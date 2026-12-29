@@ -85,6 +85,12 @@
     <p class="why" id="why">Golf weather for Peterculter, Cruden Bay and Moray at Lossiemouth, with the best tee time each day.</p>
     <p id="updated"></p>
     <noscript><p class="why">This page needs JavaScript to fetch the forecast.</p></noscript>
+    <p id="note" role="status"></p>
+  </div>
+  <figure>
+    <svg id="map" viewBox="0 0 600 430" role="img" aria-label="Map with each course and its score"></svg>
+    <figcaption>The number at each course is its score out of 100. Higher is better.</figcaption></figure>
+  <div class="choices">
     <div class="set">
       <label>Tee off <select id="tee"></select></label>
       <label>Round takes <select id="len">
@@ -123,11 +129,7 @@
       <p id="found" role="status"></p><div id="hits" class="go"></div>
       <p class="small">UK places only, up to three added courses, kept on this device. The place you type goes to postcodes.io. Check status, visitor times and fees with the club.</p>
     </details>
-    <p id="note" role="status"></p>
   </div>
-  <figure>
-    <svg id="map" viewBox="0 0 600 430" role="img" aria-label="Map with each course and its score"></svg>
-    <figcaption>The number at each course is its score out of 100. Higher is better.</figcaption></figure>
 </div></header>
 <main>
 <section class="wrap plan"><h2>Plan the next five days</h2>

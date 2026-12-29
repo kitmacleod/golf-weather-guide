@@ -48,18 +48,18 @@ body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
   gap: 8px 32px;
-  align-items: center;
   padding-top: 20px;
 }
+/* Three tiles that sum up a day, then plain buttons for the later days */
 .days {
   grid-column: 1/-1;
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
   gap: 8px;
-  overflow-x: auto;
-  padding: 4px;
 }
-.days button {
-  flex: none;
+.later {
+  display: grid;
+  gap: 8px;
 }
 button,
 select {
@@ -74,6 +74,28 @@ select {
   min-height: 44px;
   padding: 6px 14px;
   cursor: pointer;
+}
+.tile {
+  display: grid;
+  align-content: start;
+  padding: 10px;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.35;
+}
+.tile strong {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.tile .score {
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.tile small {
+  font-size: 14px;
+  font-weight: 400;
 }
 button[aria-pressed='true'] {
   background: var(--ink);
@@ -118,6 +140,8 @@ h1 {
   font-size: 14px;
 }
 figure {
+  grid-row: span 2;
+  align-self: center;
   margin: 0 0 14px;
 }
 figcaption {
@@ -587,5 +611,29 @@ legend,
   .top .wrap,
   .courses {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .days {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .later {
+    grid-column: 1/-1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .later button {
+    padding: 6px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 350px) {
+  .days,
+  .later {
+    gap: 6px;
+  }
+  .tile {
+    padding: 8px 6px;
+    font-size: 13px;
+  }
+  .tile small {
+    display: none;
   }
 }

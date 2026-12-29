@@ -111,3 +111,6 @@ export function publishedPrices(course: Course): number[] {
     .flatMap(({ week, weekend, other }) => [week, weekend ?? 0, Number(other?.match(/£(\d+)/)?.[1] ?? 0)]);
   return [...new Set(prices.filter(Boolean))].sort((a, b) => a - b);
 }
+
+/** The name without its town, for small spaces. */
+export const shortName = (course: Course) => course.name.split(',')[0];
