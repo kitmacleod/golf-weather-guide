@@ -1,19 +1,19 @@
 {
- "updated": "2027-01-01T13:45:44.498Z",
+ "updated": "2027-01-01T21:43:29.678Z",
  "courses": {
   "Peterculter": {
    "text": "Course open. 16 holes, winter greens due to frost. Fairway mats in use. 30/12/26….. Next inspection will now be the 2nd Jan",
-   "checked": "2027-01-01T13:45:44.498Z"
+   "checked": "2027-01-01T21:43:29.678Z"
   },
   "Cruden Bay": {
    "text": "Championship & St Olaf Course: Frost Courses (Mats in use on fairway and semi rough)",
-   "checked": "2027-01-01T13:45:44.498Z",
+   "checked": "2027-01-01T21:43:29.678Z",
    "feesChanged": false,
-   "feesChecked": "2027-01-01T13:45:44.498Z"
+   "feesChecked": "2027-01-01T21:43:29.678Z"
   },
   "Moray, Lossiemouth": {
    "feesChanged": false,
-   "feesChecked": "2027-01-01T13:45:44.498Z"
+   "feesChecked": "2027-01-01T21:43:29.678Z"
   }
  }
 }
