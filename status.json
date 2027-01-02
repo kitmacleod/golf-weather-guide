@@ -1,19 +1,19 @@
 {
- "updated": "2027-01-02T12:22:41.839Z",
+ "updated": "2027-01-02T20:08:11.053Z",
  "courses": {
   "Peterculter": {
    "text": "COMPETITION OFF. COURSE CLOSED DUE TO BLACK ICE. ROADS TREACHEROUS.",
-   "checked": "2027-01-02T12:22:41.839Z"
+   "checked": "2027-01-02T20:08:11.053Z"
   },
   "Cruden Bay": {
    "text": "Championship & St Olaf Course: Closed Chipping & Putting Greens: Closed",
-   "checked": "2027-01-02T12:22:41.839Z",
+   "checked": "2027-01-02T20:08:11.053Z",
    "feesChanged": false,
-   "feesChecked": "2027-01-02T12:22:41.839Z"
+   "feesChecked": "2027-01-02T20:08:11.053Z"
   },
   "Moray, Lossiemouth": {
    "feesChanged": false,
-   "feesChecked": "2027-01-02T12:22:41.839Z"
+   "feesChecked": "2027-01-02T20:08:11.053Z"
   }
  }
 }
